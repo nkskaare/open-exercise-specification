@@ -26,6 +26,15 @@ def test_packs_are_valid():
     assert not any(v.validate(PACKS).values())
 
 
+@pytest.mark.parametrize("path", sorted((ROOT / "packs").rglob("*")), ids=lambda p: str(p.relative_to(ROOT)))
+def test_pack_files_are_named_after_their_pack(path):
+    if path.is_dir():
+        return
+    pack = yaml.safe_load(path.read_text(encoding="utf-8"))
+    assert path.relative_to(ROOT / "packs").as_posix() == f"{pack['pack']}/{pack['version']}.yaml"
+    assert pack["pack"] != "my", "my is reserved for each user's own pack"
+
+
 @pytest.mark.parametrize("path", VALID, ids=lambda p: p.stem)
 def test_valid(path):
     assert check(path.read_text(encoding="utf-8")) == []

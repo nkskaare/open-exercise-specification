@@ -1,0 +1,15 @@
+# Who must approve a change before it can be merged into main.
+# The last line that matches a file decides.
+
+# The format itself: specification, schemas, validators, tests and everything else.
+* @nkskaare
+
+# Packs are open to everyone: no code owner has to approve them. A maintainer still
+# does the merging.
+/packs/
+
+# The core pack is shared by every sport, so it is stricter.
+/packs/core/ @nkskaare
+
+# To give a pack its own owner, add a line such as:
+# /packs/climbing/ @github-name

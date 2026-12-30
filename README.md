@@ -120,6 +120,10 @@ To read a log, look up each exercise in the pack version its log names. Values a
 | [`tests/`](tests) | Tests, with a failing file for each kind of mistake |
 | [`AGENTS.md`](AGENTS.md) | Instructions for AI agents, and other contributors, changing this repo |
 
+## Contributing
+
+New packs are welcome from anyone. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
 ## Licence
 
 [MIT](LICENSE)
