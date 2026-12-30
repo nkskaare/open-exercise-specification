@@ -81,6 +81,22 @@ def test_load(case):
     assert v.load_of(definition, case["set"], case["body_mass"]) == case["load"]
 
 
+DOC_EXAMPLES = [(name, block) for name in ("SPEC.md", "README.md")
+                for block in re.findall(r"```yaml\n(.*?)```", (ROOT / name).read_text(encoding="utf-8"), re.S)]
+
+
+@pytest.mark.parametrize("name, block", DOC_EXAMPLES)
+def test_examples_in_the_docs(name, block):
+    """Whole files must be valid. Fragments must at least be valid YAML."""
+    data, problems = v.load(block)
+    assert problems == []
+    kind = v.kind_of(data)
+    if kind == "pack":
+        assert v.check_structure(kind, data) == []  # it may leave out what it refers to
+    elif kind:
+        assert check(block) == []
+
+
 def test_command_line(tmp_path, capsys):
     assert v.main([str(ROOT / "examples" / "analytics.yaml"), str(ROOT / "examples" / "my.yaml")]) == 0
     broken = tmp_path / "broken.yaml"

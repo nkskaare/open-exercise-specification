@@ -249,7 +249,6 @@ sessions:
     start: "2026-12-29T17:30:00+01:00"
     sport: climbing
     place: my gym
-    body_mass: 75
     effort: 4
     notes: Slept badly.
     sensors:
