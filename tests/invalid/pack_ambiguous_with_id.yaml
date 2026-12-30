@@ -1,0 +1,10 @@
+# expect: ambiguous_name
+# says: 'box jump' also means box_jump
+pack: test
+version: "0.1"
+exercises:
+  box_jump:
+    fields: {reps: count}
+  high_jump:
+    say: {words: [box-jump]}
+    fields: {reps: count}

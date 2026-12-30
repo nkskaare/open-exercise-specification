@@ -1,0 +1,8 @@
+# expect: family
+# says: its own family
+pack: test
+version: "0.1"
+exercises:
+  jump:
+    family: test/jump
+    fields: {reps: count}

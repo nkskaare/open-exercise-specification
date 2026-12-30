@@ -1,0 +1,8 @@
+# expect: family
+# says: core/wide_pull_up has a family itself
+pack: test
+version: "0.1"
+exercises:
+  very_wide_pull_up:
+    family: core/wide_pull_up
+    fields: {reps: count}

@@ -1,0 +1,5 @@
+# expect: negative
+# says: lactate cannot be negative
+version: "0.1"
+measurements:
+  - {at: "2026-12-30T06:30:00+01:00", dimension: lactate, value: -1}

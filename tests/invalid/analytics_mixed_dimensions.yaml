@@ -1,0 +1,7 @@
+# expect: mixed_dimensions
+# says: needs a number for every weight
+version: "0.1"
+metrics:
+  impact:
+    exercise: european_football/match
+    weights: {goals: 3, duration: higher}

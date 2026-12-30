@@ -1,0 +1,8 @@
+# expect: scale
+# says: easiest to hardest
+pack: test
+version: "0.1"
+scales:
+  gym:
+    levels: [green, blue]
+    roughly: {scale: climbing/french_boulder, map: {green: ["5", "4"]}}

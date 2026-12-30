@@ -1,0 +1,5 @@
+# expect: structure
+# says: 'mood' is not one of
+version: "0.1"
+measurements:
+  - {at: "2026-12-30T06:30:00+01:00", dimension: mood, value: 3}

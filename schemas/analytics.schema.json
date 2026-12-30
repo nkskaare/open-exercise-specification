@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Analytics",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "0.1",
+      "description": "Version of the specification this file follows."
+    },
+    "points": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/full_id"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": {
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "additionalProperties": {
+          "type": "number"
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/id"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "exercise": {
+            "$ref": "common.schema.json#/$defs/full_id"
+          },
+          "weights": {
+            "type": "object",
+            "propertyNames": {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            "additionalProperties": {
+              "if": {
+                "type": "string"
+              },
+              "then": {
+                "enum": [
+                  "higher",
+                  "lower",
+                  "neutral"
+                ]
+              },
+              "else": {
+                "type": "number"
+              }
+            },
+            "minProperties": 1
+          },
+          "better": {
+            "enum": [
+              "higher",
+              "lower",
+              "neutral"
+            ]
+          }
+        },
+        "required": [
+          "exercise",
+          "weights"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "same_exercise": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "common.schema.json#/$defs/full_id"
+        },
+        "minItems": 2,
+        "uniqueItems": true
+      }
+    }
+  },
+  "required": [
+    "version"
+  ],
+  "additionalProperties": false
+}

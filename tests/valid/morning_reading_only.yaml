@@ -1,0 +1,4 @@
+# A log may hold measurements and no sessions.
+version: "0.1"
+measurements:
+  - {at: "2026-01-10T06:30:00Z", dimension: temperature, value: -12}

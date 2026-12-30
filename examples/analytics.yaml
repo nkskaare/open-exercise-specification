@@ -1,0 +1,11 @@
+# All numbers are placeholders.
+version: "0.1"
+points:
+  climbing/french_boulder: {"5": 1, "6A": 3, "6B": 5}
+metrics:
+  football_impact:
+    exercise: european_football/match
+    weights: {goals: 3, assists: 2}
+    better: higher
+same_exercise:
+  - [core/bench_press, my/bench_press]

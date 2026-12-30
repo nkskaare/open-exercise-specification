@@ -1,0 +1,16 @@
+# A user's own pack. It is always called "my".
+pack: my
+version: "0.1"
+scales:
+  my_gym:
+    levels: [green, blue, red, black]
+    roughly:
+      scale: climbing/french_boulder
+      map: {green: ["4", "5"], blue: ["5+", "6A+"]}
+exercises:
+  bench_press:
+    description: The ordinary bench press, but also tracking how fast the bar moves. Load includes the bar.
+    say: {words: [bench]}
+    family: core/bench_press
+    fields: {reps: count, load: mass, bar_speed: speed}
+    trains: {primary: [chest], secondary: [triceps, front_shoulders]}

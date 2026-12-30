@@ -1,0 +1,8 @@
+# expect: unknown_level
+# says: 'red' is not a level of this scale
+pack: test
+version: "0.1"
+scales:
+  gym:
+    levels: [green, blue]
+    roughly: {scale: climbing/french_boulder, map: {red: ["4", "5"]}}

@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Log",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "0.1",
+      "description": "Version of the specification this file follows."
+    },
+    "packs": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "common.schema.json#/$defs/version"
+      },
+      "description": "Pinned pack versions."
+    },
+    "measurements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "$ref": "common.schema.json#/$defs/timestamp"
+          },
+          "dimension": {
+            "$ref": "common.schema.json#/$defs/numeric_dimension"
+          },
+          "value": {
+            "type": "number"
+          },
+          "source": {
+            "$ref": "common.schema.json#/$defs/text"
+          }
+        },
+        "required": [
+          "at",
+          "dimension",
+          "value"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "sessions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/session"
+      }
+    }
+  },
+  "required": [
+    "version"
+  ],
+  "additionalProperties": false,
+  "dependentRequired": {
+    "sessions": [
+      "packs"
+    ]
+  },
+  "$defs": {
+    "session": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "start": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        },
+        "sport": {
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "place": {
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "body_mass": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "effort": {
+          "$ref": "common.schema.json#/$defs/effort"
+        },
+        "sensors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "dimension": {
+                "$ref": "common.schema.json#/$defs/numeric_dimension"
+              },
+              "source": {
+                "$ref": "common.schema.json#/$defs/text"
+              },
+              "file": {
+                "$ref": "common.schema.json#/$defs/text"
+              }
+            },
+            "required": [
+              "dimension",
+              "file"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/entry"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "start"
+      ],
+      "additionalProperties": false
+    },
+    "entry": {
+      "if": {
+        "type": "object",
+        "required": [
+          "group"
+        ]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/entry"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "group"
+        ],
+        "additionalProperties": false
+      },
+      "else": {
+        "type": "object",
+        "properties": {
+          "exercise": {
+            "$ref": "common.schema.json#/$defs/full_id"
+          },
+          "heard": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "sets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/set"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "exercise",
+          "sets"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "set": {
+      "type": "object",
+      "description": "Field names and value types depend on the exercise, so the validator checks them.",
+      "properties": {
+        "side": {
+          "enum": [
+            "left",
+            "right",
+            "both"
+          ]
+        }
+      },
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/id"
+      },
+      "additionalProperties": {
+        "type": [
+          "number",
+          "string",
+          "object"
+        ],
+        "if": {
+          "type": "object"
+        },
+        "then": {
+          "type": "object",
+          "properties": {
+            "scale": {
+              "$ref": "common.schema.json#/$defs/full_id"
+            },
+            "level": {
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "required": [
+            "scale",
+            "level"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  }
+}

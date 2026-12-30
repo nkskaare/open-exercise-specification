@@ -1,0 +1,7 @@
+# expect: unknown_scale
+# says: unknown scale climbing/nope
+pack: test
+version: "0.1"
+exercises:
+  climb:
+    fields: {grade: {dimension: level, scale: climbing/nope}}

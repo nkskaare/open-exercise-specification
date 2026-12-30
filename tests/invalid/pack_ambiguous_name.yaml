@@ -1,0 +1,11 @@
+# expect: ambiguous_name
+# says: in football
+pack: test
+version: "0.1"
+exercises:
+  match:
+    say: {words: [game], in: [football]}
+    fields: {duration: duration}
+  small_game:
+    say: {words: [Game], in: [futsal, football]}
+    fields: {duration: duration}

@@ -1,0 +1,14 @@
+pack: running
+version: "0.1"
+exercises:
+  run:
+    description: Running outdoors or on a track. One set per run, or per interval.
+    say: {words: [jog]}
+    fields: {distance: distance, duration: duration, elevation_gain: elevation, cadence: frequency}
+    trains: {primary: [quads, calves], secondary: [hamstrings, glutes]}
+  treadmill_run:
+    description: Running on a treadmill. Speed is the machine's setting.
+    say: {words: [treadmill]}
+    family: running/run
+    fields: {distance: distance, duration: duration, speed: {dimension: speed, show_as: km/h}, cadence: frequency}
+    trains: {primary: [quads, calves], secondary: [hamstrings, glutes]}

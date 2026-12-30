@@ -1,0 +1,8 @@
+# expect: quote
+# says: quote it
+pack: test
+version: "0.1"
+exercises:
+  jump:
+    fields:
+      landed: {dimension: label, values: [yes, no]}

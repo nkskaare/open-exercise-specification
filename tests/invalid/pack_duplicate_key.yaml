@@ -1,0 +1,9 @@
+# expect: duplicate_key
+# says: 'jump' appears twice
+pack: test
+version: "0.1"
+exercises:
+  jump:
+    fields: {reps: count}
+  jump:
+    fields: {height: length}

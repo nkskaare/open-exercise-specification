@@ -1,0 +1,5 @@
+# expect: unknown_level
+# says: '5X' is not a level
+version: "0.1"
+points:
+  climbing/french_boulder: {"5X": 1}

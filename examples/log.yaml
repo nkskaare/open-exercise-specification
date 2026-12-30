@@ -1,0 +1,54 @@
+version: "0.1"
+packs: {core: "0.1", running: "0.1", climbing: "0.1", european_football: "0.1", my: "0.1"}
+measurements:
+  - {at: "2026-12-30T06:30:00+01:00", dimension: heart_rate_variability, value: 62, source: watch}
+  - {at: "2026-12-30T07:29:00+01:00", dimension: lactate, value: 4.2, source: finger prick}
+sessions:
+  - id: "2026-12-28-strength"
+    start: "2026-12-28T17:00:00+01:00"
+    sport: strength
+    entries:
+      - exercise: core/leg_extension
+        heard: "leg extensions, 35 kilos, 10 reps, 2 sets"
+        sets: [{reps: 10, load: 35}, {reps: 10, load: 35}]
+      - exercise: core/pull_up
+        heard: "8 pull-ups with 20 kilos of assistance"
+        sets: [{reps: 8, added_load: -20}]
+      - exercise: core/dumbbell_curl
+        heard: "curls with 12 kilo dumbbells, 10 reps"
+        sets: [{reps: 10, load: 12, side: both}]
+  - id: "2026-12-29-climb"
+    start: "2026-12-29T17:30:00+01:00"
+    sport: climbing
+    place: my gym
+    body_mass: 75
+    effort: 7
+    sensors:
+      - {dimension: heart_rate, source: garmin, file: session.fit}
+    entries:
+      - exercise: climbing/boulder
+        tags: [warmup]
+        sets: [{grade: "5", attempts: 1, result: flash}]
+      - exercise: climbing/boulder
+        heard: "blue boulder, third try"
+        sets: [{grade: {scale: my/my_gym, level: blue}, attempts: 3, result: send}]
+      - group:
+          - exercise: climbing/finger_pull_up
+            heard: "5 finger pull-ups on the 20 mil edge"
+            sets: [{reps: 5, edge_depth: 0.02}]
+          - exercise: core/pull_up
+            sets: [{reps: 8, added_load: 0}]
+  - id: "2026-12-30-run"
+    start: "2026-12-30T07:00:00+01:00"
+    sport: running
+    entries:
+      - exercise: running/run
+        sets: [{distance: 5000, duration: 1650, elevation_gain: 60, cadence: 168}]
+      - exercise: core/one_arm_row
+        sets: [{reps: 10, load: 20, side: left}, {reps: 8, load: 20, side: right}]
+  - id: "2026-12-30-match"
+    start: "2026-12-30T18:00:00+01:00"
+    sport: football
+    entries:
+      - exercise: european_football/match
+        sets: [{duration: 3600, goals: 2, assists: 1}]

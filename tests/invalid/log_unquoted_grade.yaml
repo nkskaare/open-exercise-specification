@@ -1,0 +1,10 @@
+# expect: type
+# says: must be quoted text, not 5
+version: "0.1"
+packs: {core: "0.1", climbing: "0.1", my: "0.1"}
+sessions:
+  - id: a
+    start: "2026-12-29T17:30:00+01:00"
+    entries:
+      - exercise: climbing/boulder
+        sets: [{grade: 5}]

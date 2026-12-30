@@ -1,0 +1,20 @@
+# A sport nobody has heard of. Also: the same word may mean one thing in a named
+# sport and another everywhere else, and hyphens and case do not matter.
+pack: bog_snorkelling
+version: "0.1"
+scales:
+  murk:
+    levels: [clear, cloudy, opaque]
+exercises:
+  bog_swim:
+    say: {words: [Bog-Swim, lap], in: [bog snorkelling]}
+    fields:
+      duration: duration
+      trench: distance
+      water: temperature
+      murk: {dimension: level, scale: bog_snorkelling/murk}
+      finished: {dimension: label, values: ["yes", "no"]}
+    trains: {primary: [quads, calves]}
+  walking_lap:
+    say: {words: [lap]}
+    fields: {duration: duration}

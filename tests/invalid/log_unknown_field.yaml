@@ -1,0 +1,10 @@
+# expect: unknown_field
+# says: has no field 'load'
+version: "0.1"
+packs: {core: "0.1", climbing: "0.1", my: "0.1"}
+sessions:
+  - id: a
+    start: "2026-12-29T17:30:00+01:00"
+    entries:
+      - exercise: core/pull_up
+        sets: [{load: 5}]

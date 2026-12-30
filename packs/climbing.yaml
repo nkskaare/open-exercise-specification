@@ -1,0 +1,44 @@
+pack: climbing
+version: "0.1"
+scales:
+  french_boulder:
+    description: Font grades, for boulder problems.
+    levels: ["4", "5", "5+", "6A", "6A+", "6B", "6B+", "6C", "6C+", "7A", "7A+", "7B", "7B+", "7C", "7C+", "8A", "8A+", "8B", "8B+", "8C", "8C+", "9A"]
+  french_route:
+    description: French sport grades, for roped routes.
+    levels: ["4a", "4b", "4c", "5a", "5b", "5c", "6a", "6a+", "6b", "6b+", "6c", "6c+", "7a", "7a+", "7b", "7b+", "7c", "7c+", "8a", "8a+", "8b", "8b+", "8c", "8c+", "9a", "9a+", "9b", "9b+", "9c"]
+exercises:
+  boulder:
+    description: A short climb without a rope. One set per problem.
+    say: {words: [boulder, problem], in: [climbing]}
+    fields:
+      grade: {dimension: level, scale: climbing/french_boulder}
+      attempts: count
+      result: {dimension: label, values: [flash, send, fail]}
+    trains: {primary: [forearms, finger_tendons], secondary: [lats, upper_back, abs]}
+  route:
+    description: A longer climb with a rope. One set per route.
+    say: {words: [route, lead climb], in: [climbing]}
+    fields:
+      grade: {dimension: level, scale: climbing/french_route}
+      attempts: count
+      elevation_gain: elevation
+      result: {dimension: label, values: [onsight, flash, redpoint, fail]}
+    trains: {primary: [forearms, finger_tendons], secondary: [lats, upper_back, abs]}
+  finger_hang:
+    description: Hang from a small edge with straight arms. One set per hang.
+    say: {words: [dead hang, fingerboard hang], in: [climbing]}
+    fields:
+      duration: duration
+      added_load: mass
+      edge_depth: {dimension: length, show_as: mm}
+    trains: {primary: [finger_tendons, forearms]}
+  finger_pull_up:
+    description: Pull-up holding a small edge with the fingers.
+    say: {words: [finger pull-up], in: [climbing]}
+    family: core/pull_up
+    fields:
+      reps: count
+      added_load: mass
+      edge_depth: {dimension: length, show_as: mm}
+    trains: {primary: [lats, finger_tendons], secondary: [forearms, biceps, upper_back]}

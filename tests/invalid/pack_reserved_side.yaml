@@ -1,0 +1,7 @@
+# expect: reserved
+# says: 'side' is reserved
+pack: test
+version: "0.1"
+exercises:
+  jump:
+    fields: {side: {dimension: label, values: [left, right]}}

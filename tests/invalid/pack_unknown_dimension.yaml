@@ -1,0 +1,7 @@
+# expect: structure
+# says: 'weight' is not one of
+pack: test
+version: "0.1"
+exercises:
+  jump:
+    fields: {load: weight}

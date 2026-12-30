@@ -1,0 +1,5 @@
+# expect: unknown_scale
+# says: unknown scale climbing/nope
+version: "0.1"
+points:
+  climbing/nope: {"5": 1}

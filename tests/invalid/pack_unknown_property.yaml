@@ -1,0 +1,8 @@
+# expect: structure
+# says: 'extends' was unexpected
+pack: test
+version: "0.1"
+exercises:
+  jump:
+    extends: core/lunge
+    fields: {reps: count}

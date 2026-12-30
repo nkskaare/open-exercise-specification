@@ -1,0 +1,7 @@
+# expect: unknown_field
+# says: has no field 'saves'
+version: "0.1"
+metrics:
+  impact:
+    exercise: european_football/match
+    weights: {saves: 1}

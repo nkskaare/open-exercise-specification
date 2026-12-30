@@ -1,0 +1,7 @@
+# expect: unknown_unit
+# says: 'lb' is not a unit of length
+pack: test
+version: "0.1"
+exercises:
+  jump:
+    fields: {height: {dimension: length, show_as: lb}}

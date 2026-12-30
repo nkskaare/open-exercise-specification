@@ -1,0 +1,13 @@
+pack: european_football
+version: "0.1"
+exercises:
+  match:
+    description: A match, competitive or friendly. Duration is time on the pitch.
+    say: {words: [game], in: [football]}
+    fields: {duration: duration, goals: count, assists: count}
+    trains: {primary: [quads, hamstrings, calves], secondary: [adductors, glutes]}
+  team_training:
+    description: An organised training session with the team.
+    say: {words: [training, practice], in: [football]}
+    fields: {duration: duration}
+    trains: {primary: [quads, hamstrings, calves], secondary: [adductors, glutes]}

@@ -1,0 +1,7 @@
+# expect: structure
+# says: 'fields' is a required property
+pack: test
+version: "0.1"
+exercises:
+  jump:
+    description: Jump.

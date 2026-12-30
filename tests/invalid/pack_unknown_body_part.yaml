@@ -1,0 +1,8 @@
+# expect: structure
+# says: 'legs' is not one of
+pack: test
+version: "0.1"
+exercises:
+  jump:
+    fields: {reps: count}
+    trains: {primary: [legs]}

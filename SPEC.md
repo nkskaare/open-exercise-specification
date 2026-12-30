@@ -1,0 +1,309 @@
+# Open Exercise Specification
+
+Version 0.1, draft. The name is a working name.
+
+An open, YAML-based format for defining and logging any kind of training: climbing, football, strength, or a sport someone made up.
+
+Parts marked **Provisional** are implemented as described but not yet confirmed. [Open questions](#open-questions) lists what is undecided.
+
+## Principles
+
+1. **Exercises are atomic.** Each is written out in full and readable on its own.
+2. **Link, never inherit.** `family` is the only connection between exercises. It copies nothing. There is no extend, merge or override.
+3. **The spec never defines a sport.** "Football" is just a word. Installed packs give it meaning.
+4. **Anyone can define anything.** Duplicates are sorted out in analytics, never in the log.
+5. **The log holds facts, analytics holds opinions.** Changing a weight or formula never changes the log.
+6. **Two fixed vocabularies, everything else user-defined:** dimensions (what is measured) and body parts (what is trained).
+
+## Files
+
+| Part | Holds | Recognised by the key |
+|---|---|---|
+| Pack | Exercises and scales | `pack` |
+| Log | Sessions and measurements: what was done | `sessions`, `measurements` or `packs` |
+| Analytics | Weights, formulas, points, merged duplicates | `points`, `metrics` or `same_exercise` |
+
+In a pack, `version` is the pack's own version. In a log or analytics file, it is the version of this specification.
+
+IDs of packs, exercises, scales, fields and metrics use lowercase letters, digits and underscores, and start with a letter. A full ID is `pack/name`.
+
+### YAML rules
+
+Files must mean the same to every YAML parser, so:
+
+- Quote versions (`0.10` becomes `0.1`), grades and other levels (`5` becomes a number), and timestamps.
+- Quote words that some parsers read as true or false: `yes`, `no`, `on`, `off`, `y`, `n`.
+- Write numbers as plain decimals. `27:30`, `1e3`, `010` and `1_000` are rejected. Some parsers silently read `27:30` as 1650.
+- A key may appear only once in a mapping.
+- Anchors, aliases and merge keys (`&`, `*`, `<<`) are not allowed. They would bring inheritance back.
+
+## Dimensions
+
+Defined by the spec, not by packs, so sports stay comparable.
+
+| Dimension | Stored as | Adds up across sets? | Other accepted input units |
+|---|---|---|---|
+| `duration` | seconds | yes | min, h |
+| `distance` | metres moved | yes | km, mi, yd, ft |
+| `elevation` | metres climbed vertically | yes | ft |
+| `length` | metres, size of something (edge depth, box height) | no | cm, mm, in, ft |
+| `mass` | kilograms | no | g, lb, st |
+| `power` | watts | no | kW |
+| `frequency` | times per minute (cadence, stroke rate) | no | Hz |
+| `speed` | metres per second | no | km/h, mph, kn |
+| `force` | newtons | no | kN, kgf, lbf |
+| `energy` | joules | yes | kJ, kcal |
+| `angle` | degrees | no | |
+| `temperature` | degrees Celsius, surroundings (air, water, sauna) | no | F |
+| `count` | number | yes | |
+| `effort` | 1 to 10 | no | |
+| `level` | position on an ordered scale | no | |
+| `label` | one of a list of values | no | |
+
+Biomarkers are dimensions too. They describe how the body responds, not what the person does:
+
+| Dimension | Stored as | Adds up across sets? | Other accepted input units |
+|---|---|---|---|
+| `heart_rate` | beats per minute | no | |
+| `heart_rate_variability` | milliseconds (RMSSD) | no | |
+| `lactate` | mmol/L, blood | no | |
+| `glucose` | mmol/L | no | mg/dL |
+| `oxygen_saturation` | percent | no | |
+| `body_temperature` | degrees Celsius | no | F |
+
+The choice of biomarkers is **provisional**.
+
+[`schemas/vocabulary.yaml`](schemas/vocabulary.yaml) holds the same tables for programs, with exact conversion factors.
+
+A dimension is a unit plus a meaning the engine needs:
+
+- `distance` and `length` share a unit but not a meaning: two 20 mm hangs do not make 40 mm.
+- `elevation` is the vertical part of movement. A static height, such as a box, is a `length`.
+- `heart_rate` is physically a frequency, but it is how the body responds, not what the person does. `temperature` and `body_temperature` are split for the same reason.
+- `speed` is for values read directly, such as a treadmill setting or top speed.
+- Stored units are SI except where nobody uses it.
+
+Only `mass`, `angle`, `temperature` and `body_temperature` may be negative.
+
+Pace, average speed and volume are derived in analytics and never logged. Average pace is total time divided by total distance, not the mean of paces.
+
+## Body parts
+
+- Upper body: `neck`, `traps`, `upper_back`, `lats`, `chest`, `front_shoulders`, `side_shoulders`, `rear_shoulders`, `rotator_cuff`, `biceps`, `triceps`, `forearms`
+- Core: `lower_back`, `abs`, `obliques`, `hip_flexors`
+- Legs: `glutes`, `adductors`, `abductors`, `quads`, `hamstrings`, `calves`, `shins`
+- Not a muscle: `finger_tendons` (includes pulleys)
+
+Only `primary` and `secondary`, no percentages: those would be false precision. Cardio load depends on intensity, not on the exercise, so it is worked out from heart rate and duration and never tagged on an exercise.
+
+## Packs
+
+```yaml
+pack: climbing
+version: "0.1"
+scales:
+  french_boulder:
+    levels: ["4", "5", "5+", "6A", "6A+"]   # and so on
+exercises:
+  finger_pull_up:
+    description: Pull-up holding a small edge with the fingers.
+    say: {words: [finger pull-up], in: [climbing]}
+    family: core/pull_up
+    fields:
+      reps: count
+      added_load: mass
+      edge_depth: {dimension: length, show_as: mm}
+    trains: {primary: [lats, finger_tendons], secondary: [forearms, biceps, upper_back]}
+  boulder:
+    say: {words: [boulder, problem], in: [climbing]}
+    fields:
+      grade: {dimension: level, scale: climbing/french_boulder}
+      attempts: count
+      result: {dimension: label, values: [flash, send, fail]}
+    trains: {primary: [forearms, finger_tendons], secondary: [lats, upper_back, abs]}
+```
+
+A pack has `pack` (its ID), `version`, and optionally `description`, `scales` and `exercises`. The user's own pack is called `my`.
+
+The complete packs are in [`packs/`](packs). Each has its own version number: adding an exercise never needs a new spec version.
+
+### Exercises
+
+| Property | Required | Meaning |
+|---|---|---|
+| ID (the key) | yes | Unique within its pack |
+| `fields` | yes | What can be measured. Each maps to a dimension |
+| `description` | no | What the exercise is, for people and AI |
+| `say.words` | no | Extra spoken names. The ID with spaces always works |
+| `say.in` | no | Sports where the names, the ID included, apply. Left out means any |
+| `family` | no | Full ID of a base exercise, which has no family itself |
+| `trains` | no | `primary` and optional `secondary` body parts |
+
+`say` only helps interpret speech. It never restricts what can be logged where.
+
+A field is a dimension name, or an object:
+
+| Key | When | Meaning |
+|---|---|---|
+| `dimension` | always | One of the dimensions |
+| `scale` | required for `level`, otherwise not allowed | Full ID of the default scale |
+| `values` | required for `label`, otherwise not allowed | The allowed values |
+| `show_as` | optional | Unit to display, one of the dimension's units. Storage is unaffected |
+
+### New field or new exercise?
+
+- The difference is a number (added load, edge depth): a field.
+- The movement changes (wide grip, one arm): a new exercise with `family`.
+- You want to track something extra, or disagree with the muscles: your own exercise with `family`.
+
+### Field names
+
+Any name is allowed except `side`, which is reserved. Packs in this repo use these names, so that they measure alike. Using them is recommended, not required.
+
+| Name | Dimension | Meaning |
+|---|---|---|
+| `reps` | `count` | Repetitions |
+| `load` | `mass` | The weight being moved. Say in `description` what it includes |
+| `added_load` | `mass` | On top of body weight. Negative when assisted |
+| `duration` | `duration` | How long it took |
+| `distance` | `distance` | How far |
+| `elevation_gain` | `elevation` | Metres climbed |
+| `cadence` | `frequency` | Steps, strokes or turns per minute |
+| `attempts` | `count` | Tries, including the last |
+
+### Scales
+
+```yaml
+scales:
+  my_gym:
+    levels: [green, blue, red, black]
+    roughly:
+      scale: climbing/french_boulder
+      map: {green: ["4", "5"], blue: ["5+", "6A+"]}
+```
+
+- `levels` run from easiest to hardest.
+- `roughly` is optional. It maps a level to a range, `[easiest, hardest]` with both included, since a colour covers several grades. Levels may be left out.
+
+## Log
+
+```yaml
+version: "0.1"
+packs: {core: "0.1", climbing: "0.1", my: "0.1"}
+measurements:
+  - {at: "2026-12-30T06:30:00+01:00", dimension: heart_rate_variability, value: 62, source: watch}
+sessions:
+  - id: "2026-12-29-climb"
+    start: "2026-12-29T17:30:00+01:00"
+    sport: climbing
+    place: my gym
+    body_mass: 75
+    effort: 7
+    sensors:
+      - {dimension: heart_rate, source: garmin, file: session.fit}
+    entries:
+      - exercise: climbing/boulder
+        heard: "blue boulder, third try"
+        sets: [{grade: {scale: my/my_gym, level: blue}, attempts: 3, result: send}]
+      - group:
+          - exercise: climbing/finger_pull_up
+            sets: [{reps: 5, edge_depth: 0.02}]
+          - exercise: core/pull_up
+            tags: [warmup]
+            sets: [{reps: 8, added_load: 0}]
+```
+
+See [`examples/log.yaml`](examples/log.yaml) for a longer one.
+
+**File.** `packs` pins the version of every pack the log uses, and is required when there are `sessions`. Entries store full IDs.
+
+**Session.** `id` (unique in the log) and `start` are required. `sport`, `place`, `body_mass` (kg), `effort` (1 to 10), `sensors` and `entries` are optional. `body_mass` is per session because bodyweight volume needs it.
+
+**Entry.** Either an `exercise` with at least one set and optional `heard` and `tags`, or a `group` of entries. Groups hold supersets and circuits and can nest. Warm-up is a tag, not an exercise.
+
+**Set.** All fields are optional. "Played football for an hour" is a valid log, and so is `{}`.
+
+- Values are always in the stored unit of their dimension. Input is converted first, and the original phrase stays in `heard`.
+- **Provisional:** a `level` value is a level of the field's default scale, or `{scale: ..., level: ...}` to use any other scale. Whether two scales can be compared is a question for analytics.
+- **Provisional:** `side` is optional on any set: `left`, `right` or `both`. With `both`, the numbers apply to each side: 10 reps with 12 kg means 10 left and 10 right, with 12 kg on each side.
+
+**Sensors.** Continuous recordings for a session, of any numeric dimension. `file` is relative to the log.
+
+**Measurements (provisional).** Single readings of any numeric dimension, with a timestamp. They sit outside sessions, so a morning reading fits, and are matched to sessions by time.
+
+Timestamps are ISO 8601 with a UTC offset: `"2026-12-30T06:30:00+01:00"`.
+
+### Resolving a spoken name
+
+**Provisional.** Case, hyphens and underscores do not matter when comparing names.
+
+1. Match the words against `say` and IDs, using exercises whose `say.in` includes the session's sport or is left out.
+2. If several match, one that names the sport beats one that applies anywhere.
+3. The user's own `my` pack beats installed packs.
+4. If it is still unclear, ask once and remember the answer.
+
+`place` helps choose between scales, such as "blue" at different gyms.
+
+## Analytics
+
+```yaml
+version: "0.1"
+points:
+  climbing/french_boulder: {"5": 1, "6A": 3, "6B": 5}
+metrics:
+  football_impact:
+    exercise: european_football/match
+    weights: {goals: 3, assists: 2}
+    better: higher
+same_exercise:
+  - [core/bench_press, my/bench_press]
+```
+
+- `points` gives levels a value.
+- `weights` suit counts. A weight is a number, or `higher` (+1), `lower` (-1) or `neutral` (0).
+- Weights that span several dimensions must all be numbers. Labels cannot be weighted.
+- `same_exercise` is the user's own statement that definitions are one. It is reversible and leaves the log alone.
+- Two packs defining the same exercise only splits progress history and records. Muscle load and totals still work.
+
+All numbers here are placeholders.
+
+## Validation
+
+JSON Schemas in [`schemas/`](schemas) cover the structure. References between parts need code, which is in [`validator/`](validator). A validator must reject:
+
+- Anything that breaks the [YAML rules](#yaml-rules)
+- Unknown properties, exercises, fields, scales, levels, label values, dimensions, units or body parts
+- Wrong value types, values that are not finite, and negative values except where allowed
+- An `effort` outside 1 to 10, and timestamps that are not real times
+- A `family` that is missing, points to itself, or points to an exercise that has a family
+- A body part listed as both primary and secondary
+- A field called `side`
+- Within one pack, a spoken name that means two things in the same sport. A name that applies in a stated sport and one that applies anywhere do not clash, because the first wins
+- A `roughly` range that runs backwards or maps a scale to itself
+- A log that uses a pack it does not pin, or pins a version that is not available
+- Two sessions with the same `id`
+
+## Open questions
+
+1. **What pinning promises.** A log pins one version per pack, so adding a colour to `my` and raising the pin also changes which definitions old sessions are read with. Proposed rule: once published, an exercise or scale may be added to but never removed or changed in meaning; such a change gets a new ID.
+2. **Spec version in packs.** A pack does not say which spec version it follows, since its `version` is its own.
+3. **Order of name resolution.** As written, step 2 comes before step 3, so an exercise in `my` with no `say.in` loses to an installed one that names the sport. If the user's own definition should always win, swap them.
+4. Final name. Domains, package names and trademarks are unchecked.
+5. Licence for the spec and packs.
+6. Further dimensions. Adding one only needs a minor spec version. Renaming or splitting one breaks old logs.
+7. Formula syntax for derived metrics, and sample rate for sensor data.
+8. The export: contents and layout. It must bundle the definitions it uses and explain how each number was calculated.
+
+## Prior art
+
+Read on 30 December 2026.
+
+| | [PWF](https://github.com/bcarlson/pwf) | [OpenSet](https://github.com/getdiby/openset) | [wger](https://github.com/wger-project/wger) |
+|---|---|---|---|
+| Kind | YAML plans and history, MIT | JSON workouts and logs, MIT | Self-hosted app with an API, AGPL |
+| Sports | Closed list | Not a field; exercises have a category | Not a field on its workout log |
+| What a set can measure | Fixed field names | Closed list when prescribing, any name when logging | Fixed fields with a unit per row |
+| Units | In the field name (`weight_kg`) | On each value | On each row |
+| Ordered scales such as grades | None found | None found | None found |
+
+None of them lets a user define a sport from scratch on fixed dimensions. Two choices here have precedent: PWF keeps body measurements in a list outside workouts, like `measurements`, and OpenSet counts duration per side, like `side: both`.

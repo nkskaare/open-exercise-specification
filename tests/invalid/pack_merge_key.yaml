@@ -1,0 +1,9 @@
+# expect: alias
+# says: write it out in full
+pack: test
+version: "0.1"
+exercises:
+  jump: &base
+    fields: {reps: count}
+  hop:
+    <<: *base

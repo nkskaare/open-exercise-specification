@@ -1,0 +1,8 @@
+# expect: body_part_twice
+# says: quads is both
+pack: test
+version: "0.1"
+exercises:
+  jump:
+    fields: {reps: count}
+    trains: {primary: [quads, calves], secondary: [quads]}

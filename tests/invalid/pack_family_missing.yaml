@@ -1,0 +1,8 @@
+# expect: family
+# says: unknown exercise core/nope
+pack: test
+version: "0.1"
+exercises:
+  jump:
+    family: core/nope
+    fields: {reps: count}

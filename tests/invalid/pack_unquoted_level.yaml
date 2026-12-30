@@ -1,0 +1,7 @@
+# expect: structure
+# says: is not of type 'string'
+pack: test
+version: "0.1"
+scales:
+  grades:
+    levels: ["4", 5]

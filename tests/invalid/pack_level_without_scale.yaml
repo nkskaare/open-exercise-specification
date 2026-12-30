@@ -1,0 +1,7 @@
+# expect: structure
+# says: 'scale' is a required property
+pack: test
+version: "0.1"
+exercises:
+  climb:
+    fields: {grade: {dimension: level}}

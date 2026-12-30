@@ -1,0 +1,84 @@
+# The fixed vocabulary, in machine-readable form. SPEC.md explains it.
+#
+# units: the accepted input units. stored = value * factor + offset (offset defaults to 0).
+#        The first unit is always the stored one.
+# adds_up: whether values may be summed across sets.
+# signed: whether negative values are allowed (default false).
+# numeric: false for dimensions whose values are names, not numbers (default true).
+dimensions:
+  duration:
+    adds_up: true
+    units: {s: {factor: 1}, min: {factor: 60}, h: {factor: 3600}}
+  distance:
+    adds_up: true
+    units: {m: {factor: 1}, km: {factor: 1000}, mi: {factor: 1609.344}, yd: {factor: 0.9144}, ft: {factor: 0.3048}}
+  elevation:
+    adds_up: true
+    units: {m: {factor: 1}, ft: {factor: 0.3048}}
+  length:
+    adds_up: false
+    units: {m: {factor: 1}, cm: {factor: 0.01}, mm: {factor: 0.001}, in: {factor: 0.0254}, ft: {factor: 0.3048}}
+  mass:
+    adds_up: false
+    signed: true
+    units: {kg: {factor: 1}, g: {factor: 0.001}, lb: {factor: 0.45359237}, st: {factor: 6.35029318}}
+  power:
+    adds_up: false
+    units: {W: {factor: 1}, kW: {factor: 1000}}
+  frequency:
+    adds_up: false
+    units: {per_min: {factor: 1}, Hz: {factor: 60}}
+  speed:
+    adds_up: false
+    units: {m/s: {factor: 1}, km/h: {factor: 0.2777777777777778}, mph: {factor: 0.44704}, kn: {factor: 0.5144444444444445}}
+  force:
+    adds_up: false
+    units: {N: {factor: 1}, kN: {factor: 1000}, kgf: {factor: 9.80665}, lbf: {factor: 4.4482216152605}}
+  energy:
+    adds_up: true
+    units: {J: {factor: 1}, kJ: {factor: 1000}, kcal: {factor: 4184}}
+  angle:
+    adds_up: false
+    signed: true
+    units: {deg: {factor: 1}}
+  temperature:
+    adds_up: false
+    signed: true
+    units: {C: {factor: 1}, F: {factor: 0.5555555555555556, offset: -17.77777777777778}}
+  count:
+    adds_up: true
+  effort:
+    adds_up: false
+  level:
+    adds_up: false
+    numeric: false
+  label:
+    adds_up: false
+    numeric: false
+
+  # Biomarkers: how the body responds, not what the person does.
+  heart_rate:
+    adds_up: false
+    units: {bpm: {factor: 1}}
+  heart_rate_variability:
+    adds_up: false
+    units: {ms: {factor: 1}}
+  lactate:
+    adds_up: false
+    units: {mmol/L: {factor: 1}}
+  glucose:
+    adds_up: false
+    units: {mmol/L: {factor: 1}, mg/dL: {factor: 0.0555}}
+  oxygen_saturation:
+    adds_up: false
+    units: {"%": {factor: 1}}
+  body_temperature:
+    adds_up: false
+    signed: true
+    units: {C: {factor: 1}, F: {factor: 0.5555555555555556, offset: -17.77777777777778}}
+
+body_parts:
+  upper_body: [neck, traps, upper_back, lats, chest, front_shoulders, side_shoulders, rear_shoulders, rotator_cuff, biceps, triceps, forearms]
+  core: [lower_back, abs, obliques, hip_flexors]
+  legs: [glutes, adductors, abductors, quads, hamstrings, calves, shins]
+  not_a_muscle: [finger_tendons]
