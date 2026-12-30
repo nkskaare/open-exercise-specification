@@ -210,7 +210,7 @@ push_up:
 
 ### Field names
 
-Any name is allowed except `side` and `rest`, which are [reserved for sets](#log). Packs in this repo use these names, so that they measure alike. Using them is recommended, not required.
+Any name is allowed except `side`, `rest` and `at`, which are [reserved for sets](#log). Packs in this repo use these names, so that they measure alike. Using them is recommended, not required.
 
 | Name | Dimension | Meaning |
 |---|---|---|
@@ -293,6 +293,7 @@ The log has no way to say "a handful" or "some". Ask for a number, and an estima
 - **Provisional:** a `level` value is a level of the field's default scale, or `{scale: ..., level: ...}` to use any other scale. Whether two scales can be compared is a question for analytics.
 - **Provisional:** `side` is optional on any set: `left`, `right` or `both`. With `both`, the numbers apply to each side: 10 reps with 12 kg means 10 left and 10 right, with 12 kg on each side.
 - `rest` is optional on any set: the rest after it, in seconds. It also suits intervals, where each interval is a set. "90 seconds between sets" goes on every set but the last.
+- **Provisional:** `at` is optional on any set: when it was finished, as a timestamp with a UTC offset. It is for sets logged as they are done, so that readings such as heart rate can be matched to them. Leave it out when a session is logged afterwards: the time of writing is not the time of the set. If a set has no `rest`, analytics may work it out from `at` and the next set's `at` and `duration`, but a logged `rest` wins.
 
 **Sensors.** Continuous recordings for a session, of any numeric dimension. `file` is the recording, relative to the log. **Provisional:** `average` and `max` are for when the watch showed them but there is no file, as in "average pulse 150". At least one of the three is needed. If there is a file, it wins.
 
@@ -362,7 +363,7 @@ JSON Schemas in [`schemas/`](schemas) cover the structure. References between pa
 - An `effort` that is not a whole number from 1 to 5, and timestamps that are not real times
 - A `family` that is missing, points to itself, or points to an exercise that has a family
 - A body part listed as both primary and secondary
-- A field called `side` or `rest`
+- A field called `side`, `rest` or `at`
 - A `bodyweight` that is not above 0 and at most 1, or one on an exercise with a field called `load`
 - Within one pack, a spoken name that means two things in the same sport. A name that applies in a stated sport and one that applies anywhere do not clash, because the first wins
 - A `roughly` range that runs backwards or maps a scale to itself

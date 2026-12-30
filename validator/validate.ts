@@ -16,7 +16,7 @@ export interface Problem { code: string; where: string; message: string }
 export type Kind = "pack" | "log" | "analytics";
 
 const DIMENSIONS = vocabulary.dimensions;
-const RESERVED_FIELDS = new Set(["side", "rest"]);
+const RESERVED_FIELDS = new Set(["side", "rest", "at"]);
 
 type Dict<T> = Record<string, T>;
 /** Own properties only, so that names such as "constructor" are safe. */
@@ -451,8 +451,9 @@ function checkLog(log: Log, available: Packs): Problem[] {
     if (!exercise) return;
     entry.sets.forEach((performed, i) => {
       for (const [field, value] of entries(performed)) {
-        if (RESERVED_FIELDS.has(field)) continue;
         const at = `${where}.sets.${i}.${field}`;
+        if (field === "at") report(at, checkTime(value as string));
+        if (RESERVED_FIELDS.has(field)) continue;
         const spec = get(exercise.fields, field);
         if (spec === undefined) report(at, ["unknown_field", `${entry.exercise} has no field ${show(field)}`]);
         else checkValue(value, spec, at);

@@ -225,6 +225,9 @@
           "type": "number",
           "minimum": 0,
           "description": "Rest after this set, in seconds."
+        },
+        "at": {
+          "$ref": "common.schema.json#/$defs/timestamp"
         }
       },
       "propertyNames": {

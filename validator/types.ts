@@ -58,7 +58,7 @@ export interface Pack {
 /** A number, a label, a level of the default scale, or a level of a stated scale. */
 export type Value = number | string | { scale: string; level: string };
 
-/** Field values by name. Two are reserved: `side` holds a Side, and `rest` the seconds of rest after the set. */
+/** Field values by name. Three are reserved: `side` holds a Side, `rest` the seconds of rest after the set, and `at` when it was finished. */
 export type PerformedSet = Record<string, Value>;
 
 export interface ExerciseEntry {

@@ -68,7 +68,9 @@ sessions:
       - exercise: running/run
         sets: [{distance: 5000, duration: 1650, elevation_gain: 60, cadence: 168}]
       - exercise: core/one_arm_row
-        sets: [{reps: 10, load: 20, side: left}, {reps: 8, load: 20, side: right}]
+        sets:
+          - {reps: 10, load: 20, side: left, at: "2026-12-30T07:35:10+01:00"}
+          - {reps: 8, load: 20, side: right, at: "2026-12-30T07:36:40+01:00"}
   - id: "2026-12-30-match"
     start: "2026-12-30T18:00:00+01:00"
     sport: football

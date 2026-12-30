@@ -98,7 +98,7 @@ Read [`SPEC.md`](SPEC.md) and the packs the log uses. Then:
 1. Find each exercise in the log's `aliases`. If it is not there, look for its ID or `say.words`, going through `packs` in order. The first pack with a match wins.
 2. Write its full ID, such as `core/pull_up`. Never invent an exercise, field, level or label value. If nothing matches, ask, and save the answer in `aliases`.
 3. Convert every number to the stored unit: kilograms, metres, seconds. A 20 mm edge is `0.02`, and 27:30 is `1650`.
-4. Put rest on the set it follows, in seconds. "90 seconds between sets" goes on every set but the last.
+4. Put rest on the set it follows, in seconds. "90 seconds between sets" goes on every set but the last. Only add `at` if the set was logged right as it was finished.
 5. Turn how hard the session felt overall into its `effort`, on the [1 to 5 scale](SPEC.md#dimensions): "tough" is 4. Leave it out if it was not mentioned, and never work it out from heart rate. A remark about one exercise goes in that entry's `notes`.
 6. Keep the original words in `heard`. Remarks that fit no field, such as "my knee hurt", go in `notes`.
 7. Leave out what was not said. Every field in a set is optional, so do not guess. If the time of day is unknown, `start` is only the date. For "a few" or "some", ask how many.

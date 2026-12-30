@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCHEMAS = ROOT / "schemas"
 VOCABULARY = yaml.safe_load((SCHEMAS / "vocabulary.yaml").read_text(encoding="utf-8"))
 DIMENSIONS = VOCABULARY["dimensions"]
-RESERVED_FIELDS = {"side", "rest"}
+RESERVED_FIELDS = {"side", "rest", "at"}
 
 
 @dataclass(frozen=True)
@@ -428,6 +428,8 @@ def check_log(log, packs):
         for i, performed in enumerate(entry["sets"]):
             for field, value in performed.items():
                 at = f"{where}.sets.{i}.{field}"
+                if field == "at":
+                    report(at, check_time(value))
                 if field in RESERVED_FIELDS:
                     continue
                 if field not in exercise["fields"]:
