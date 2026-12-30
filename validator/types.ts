@@ -7,12 +7,15 @@ export interface Vocabulary {
     units?: Record<string, { factor: number; offset?: number }>;
     /** Whether negative values are allowed. Default false. */
     signed?: boolean;
+    /** What each whole number means, from 1. No other values are allowed. */
+    steps?: string[];
     /** False when values are names, not numbers. Default true. */
     numeric?: boolean;
   }>;
   body_parts: Record<string, string[]>;
 }
 
+export type Effort = 1 | 2 | 3 | 4 | 5;
 export type Side = "left" | "right" | "both";
 export type Direction = "higher" | "lower" | "neutral";
 
@@ -62,7 +65,8 @@ export interface ExerciseEntry {
   exercise: string;
   heard?: string;
   tags?: string[];
-  effort?: number;
+  /** 1 active rest, 2 easy, 3 medium, 4 hard, 5 max. */
+  effort?: Effort;
   notes?: string;
   sets: PerformedSet[];
 }
@@ -85,7 +89,8 @@ export interface Session {
   duration?: number;
   sport?: string;
   place?: string;
-  effort?: number;
+  /** 1 active rest, 2 easy, 3 medium, 4 hard, 5 max. */
+  effort?: Effort;
   notes?: string;
   sensors?: Sensor[];
   entries?: Entry[];

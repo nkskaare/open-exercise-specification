@@ -1,0 +1,8 @@
+# expect: structure
+# says: 3.5 is not of type 'integer'
+version: "0.1"
+packs: []
+sessions:
+  - id: a
+    start: "2026-12-29"
+    effort: 3.5

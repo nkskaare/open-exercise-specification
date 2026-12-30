@@ -351,8 +351,9 @@ def check_number(value, dimension):
     """Return a (code, message) pair, or None if the value is fine."""
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return "type", f"{dimension} must be a number, not {value!r}"
-    if dimension == "effort" and not 1 <= value <= 10:
-        return "range", "effort must be from 1 to 10"
+    steps = DIMENSIONS[dimension].get("steps")
+    if steps and value not in range(1, len(steps) + 1):
+        return "range", f"{dimension} must be a whole number from 1 to {len(steps)}"
     if value < 0 and not DIMENSIONS[dimension].get("signed"):
         return "negative", f"{dimension} cannot be negative"
     return None

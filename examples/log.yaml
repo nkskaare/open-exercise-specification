@@ -30,7 +30,7 @@ sessions:
     entries:
       - exercise: core/leg_extension
         heard: "leg extensions, 35 kilos, 10 reps, 2 sets"
-        effort: 8
+        effort: 4
         notes: Left knee felt stiff.
         sets: [{reps: 10, load: 35, rest: 90}, {reps: 10, load: 35}]
       - exercise: core/pull_up
@@ -43,7 +43,7 @@ sessions:
     start: "2026-12-29T17:30:00+01:00"
     sport: climbing
     place: my gym
-    effort: 7
+    effort: 4
     sensors:
       - {dimension: heart_rate, source: garmin, file: session.fit}
     entries:

@@ -1,0 +1,5 @@
+# expect: range
+# says: effort must be a whole number from 1 to 5
+version: "0.1"
+measurements:
+  - {at: "2026-12-29T10:00:00Z", dimension: effort, value: 8}

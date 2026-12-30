@@ -4,6 +4,7 @@
 #        The first unit is always the stored one.
 # adds_up: whether values may be summed across sets.
 # signed: whether negative values are allowed (default false).
+# steps: what each whole number means, from 1. No other values are allowed.
 # numeric: false for dimensions whose values are names, not numbers (default true).
 dimensions:
   time:
@@ -49,6 +50,7 @@ dimensions:
     adds_up: true
   effort:
     adds_up: false
+    steps: [active rest, easy, medium, hard, max]
   level:
     adds_up: false
     numeric: false

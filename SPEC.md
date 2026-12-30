@@ -59,9 +59,21 @@ Defined by the spec, not by packs, so sports stay comparable.
 | `angle` | degrees | no | |
 | `temperature` | degrees Celsius, surroundings (air, water, sauna) | no | F |
 | `count` | number | yes | |
-| `effort` | 1 to 10 | no | |
+| `effort` | 1 to 5, see below | no | |
 | `level` | position on an ordered scale | no | |
 | `label` | one of a list of values | no | |
+
+`effort` is how hard it felt, as a whole number:
+
+| Effort | Meaning |
+|---|---|
+| 1 | Active rest, such as mobility work or mindfulness |
+| 2 | Easy |
+| 3 | Medium |
+| 4 | Hard |
+| 5 | Max |
+
+There are only five steps so that the same feeling gets the same number every time. To convert a 1 to 10 rating, such as Garmin's, halve it and round up. If someone says "between 3 and 4", ask which.
 
 Biomarkers are dimensions too. They describe the state of the body, not what the person does:
 
@@ -238,7 +250,7 @@ sessions:
     sport: climbing
     place: my gym
     body_mass: 75
-    effort: 7
+    effort: 4
     notes: Slept badly.
     sensors:
       - {dimension: heart_rate, source: garmin, file: session.fit}
@@ -264,14 +276,14 @@ Once a log has sessions, the versions it pins never change. To use a new version
 
 **Several logs.** A person may have any number of logs, and they may overlap in time. Together they are one history: measurements in one log also match sessions in another.
 
-**Session.** `id` (unique in the log) and `start` are required. `sport`, `place`, `duration`, `effort` (1 to 10), `notes`, `sensors` and `entries` are optional.
+**Session.** `id` (unique in the log) and `start` are required. `sport`, `place`, `duration`, `effort`, `notes`, `sensors` and `entries` are optional.
 
 - **Provisional:** `start` may be only a date, `"2026-12-30"`, when the time is not known. Never make up a time. Measurements then match the session by day, and sessions on the same day are in the order they are listed.
 - **Provisional:** `duration` is the whole session in seconds, breaks included. It is separate from the `duration` of a set, and the two are never added together.
 
 **Entry.** Either an `exercise` with at least one set and optional `heard`, `tags`, `effort` and `notes`, or a `group` of entries. Groups hold supersets and circuits and can nest. Warm-up is a tag, not an exercise.
 
-- **Provisional:** `effort` (1 to 10) is for the exercise as a whole, not for each set. An exercise that needs it per set can define a field for it.
+- **Provisional:** `effort` is for the exercise as a whole, not for each set. An exercise that needs it per set can define a field for it.
 
 **Notes.** `notes` is free text on a session or an entry, for what has no place of its own: "my knee hurt", "new shoes". `heard` holds the words an entry was made from, so a remark belongs in `notes` instead. Anything the format can hold as a value goes there, not in a note.
 
@@ -349,7 +361,7 @@ JSON Schemas in [`schemas/`](schemas) cover the structure. References between pa
 - Anything that breaks the [YAML rules](#yaml-rules)
 - Unknown properties, exercises, fields, scales, levels, label values, dimensions, units or body parts
 - Wrong value types, values that are not finite, and negative values except where allowed
-- An `effort` outside 1 to 10, and timestamps that are not real times
+- An `effort` that is not a whole number from 1 to 5, and timestamps that are not real times
 - A `family` that is missing, points to itself, or points to an exercise that has a family
 - A body part listed as both primary and secondary
 - A field called `side` or `rest`

@@ -371,7 +371,10 @@ type Found = [code: string, message: string] | null;
 
 function checkNumber(value: unknown, dimension: string): Found {
   if (typeof value !== "number") return ["type", `${dimension} must be a number, not ${show(value)}`];
-  if (dimension === "effort" && !(value >= 1 && value <= 10)) return ["range", "effort must be from 1 to 10"];
+  const steps = DIMENSIONS[dimension]?.steps;
+  if (steps && !(Number.isInteger(value) && value >= 1 && value <= steps.length)) {
+    return ["range", `${dimension} must be a whole number from 1 to ${steps.length}`];
+  }
   if (value < 0 && !DIMENSIONS[dimension]?.signed) return ["negative", `${dimension} cannot be negative`];
   return null;
 }

@@ -32,9 +32,10 @@
       "description": "ISO 8601 date and time with a UTC offset, or only the date if the time is not known. Always quoted."
     },
     "effort": {
-      "type": "number",
+      "type": "integer",
       "minimum": 1,
-      "maximum": 10
+      "maximum": 5,
+      "description": "1 active rest, 2 easy, 3 medium, 4 hard, 5 max."
     },
     "numeric_dimension": {
       "enum": [
