@@ -1,0 +1,10 @@
+# expect: range
+# says: from is higher than to
+plan: test
+version: "0.1"
+packs: [core@0.1, climbing@0.1]
+sessions:
+  - id: a
+    entries:
+      - exercise: climbing/boulder
+        sets: [{grade: {from: "7A", to: "6A"}}]

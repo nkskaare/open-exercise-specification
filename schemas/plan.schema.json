@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Plan",
+  "type": "object",
+  "properties": {
+    "plan": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "version": {
+      "const": "0.1",
+      "description": "Version of the specification this file follows."
+    },
+    "description": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "packs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "common.schema.json#/$defs/pin"
+      },
+      "description": "Pinned packs, as in a log."
+    },
+    "start": {
+      "$ref": "common.schema.json#/$defs/date"
+    },
+    "repeat_every": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Start again from day 1 after this many days."
+    },
+    "sessions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/session"
+      }
+    }
+  },
+  "required": [
+    "plan",
+    "version",
+    "packs",
+    "sessions"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "session": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "days": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Days to do it on. Day 1 is the first day of the plan."
+        },
+        "sport": {
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "place": {
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "duration": {
+          "$ref": "#/$defs/seconds"
+        },
+        "effort": {
+          "$ref": "common.schema.json#/$defs/effort"
+        },
+        "notes": {
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/entry"
+          }
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "entry": {
+      "if": {
+        "type": "object",
+        "required": [
+          "group"
+        ]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/entry"
+            }
+          }
+        },
+        "required": [
+          "group"
+        ],
+        "additionalProperties": false
+      },
+      "else": {
+        "type": "object",
+        "properties": {
+          "exercise": {
+            "$ref": "common.schema.json#/$defs/full_id"
+          },
+          "tags": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "notes": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "sets": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/set"
+            }
+          }
+        },
+        "required": [
+          "exercise",
+          "sets"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "set": {
+      "type": "object",
+      "description": "As in a log, but any number or level may be a range.",
+      "properties": {
+        "side": {
+          "enum": [
+            "left",
+            "right",
+            "both"
+          ]
+        },
+        "rest": {
+          "$ref": "#/$defs/seconds"
+        },
+        "end": false
+      },
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/id"
+      },
+      "additionalProperties": {
+        "type": [
+          "number",
+          "string",
+          "object"
+        ],
+        "if": {
+          "type": "object"
+        },
+        "then": {
+          "if": {
+            "required": [
+              "level"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "scale": {
+                "$ref": "common.schema.json#/$defs/full_id"
+              },
+              "level": {
+                "$ref": "common.schema.json#/$defs/text"
+              }
+            },
+            "required": [
+              "scale",
+              "level"
+            ],
+            "additionalProperties": false
+          },
+          "else": {
+            "type": "object",
+            "properties": {
+              "scale": {
+                "$ref": "common.schema.json#/$defs/full_id"
+              },
+              "from": {
+                "type": [
+                  "number",
+                  "string"
+                ]
+              },
+              "to": {
+                "type": [
+                  "number",
+                  "string"
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "anyOf": [
+              {
+                "required": [
+                  "from"
+                ]
+              },
+              {
+                "required": [
+                  "to"
+                ]
+              }
+            ],
+            "description": "Needs a from, a to, or both."
+          }
+        }
+      }
+    },
+    "seconds": {
+      "if": {
+        "type": "object"
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "number",
+            "minimum": 0
+          },
+          "to": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": [
+              "from"
+            ]
+          },
+          {
+            "required": [
+              "to"
+            ]
+          }
+        ],
+        "description": "Needs a from, a to, or both."
+      },
+      "else": {
+        "type": "number",
+        "minimum": 0
+      }
+    }
+  }
+}

@@ -1,5 +1,5 @@
 # expect: unpinned_pack
-# says: core is not listed in the log's packs
+# says: core is not listed under packs
 version: "0.1"
 packs: [climbing@0.1]
 sessions:

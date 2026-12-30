@@ -1,0 +1,12 @@
+# expect: range
+# says: starts again after day 7
+plan: test
+version: "0.1"
+packs: [core@0.1, climbing@0.1]
+repeat_every: 7
+sessions:
+  - id: a
+    days: [1, 8]
+    entries:
+      - exercise: core/pull_up
+        sets: [{}]

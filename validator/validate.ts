@@ -1,11 +1,11 @@
 /**
- * Validate packs, logs and analytics files. The same rules as validate.py, with
+ * Validate packs, logs, plans and analytics files. The same rules as validate.py, with
  * the same error codes. Needs no file system.
  */
 import { Ajv2020, type ErrorObject } from "ajv/dist/2020.js";
 import { isAlias, isMap, isScalar, isSeq, LineCounter, parseDocument, visit, type Node } from "yaml";
 import { packs as builtInPacks, schemas, vocabulary } from "./embedded.js";
-import type { Analytics, Entry, Exercise, Field, FieldObject, Log, Pack, PerformedSet, Scale } from "./types.js";
+import type { Analytics, Entry, Exercise, Field, FieldObject, Log, Pack, PerformedSet, Plan, PlanEntry, Range, Scale } from "./types.js";
 
 export type * from "./types.js";
 export { vocabulary };
@@ -13,10 +13,10 @@ export { vocabulary };
 export const packs: Readonly<Record<string, string>> = builtInPacks;
 
 export interface Problem { code: string; where: string; message: string }
-export type Kind = "pack" | "log" | "analytics";
+export type Kind = "pack" | "log" | "plan" | "analytics";
 
 const DIMENSIONS = vocabulary.dimensions;
-const RESERVED_FIELDS = new Set(["side", "rest", "at"]);
+const RESERVED_FIELDS = new Set(["side", "rest", "end"]);
 
 type Dict<T> = Record<string, T>;
 /** Own properties only, so that names such as "constructor" are safe. */
@@ -119,6 +119,7 @@ export function kindOf(data: unknown): Kind | null {
   if (typeof data !== "object" || data === null || Array.isArray(data)) return null;
   const has = (...keys: string[]) => keys.some((key) => Object.hasOwn(data, key));
   if (has("pack")) return "pack";
+  if (has("plan")) return "plan";
   if (has("sessions", "measurements", "packs")) return "log";
   if (has("points", "metrics", "same_exercise")) return "analytics";
   return null;
@@ -391,14 +392,15 @@ function checkTime(text: string): Found {
   return real ? null : ["timestamp", `${show(text)} is not a real time`];
 }
 
-function checkLog(log: Log, available: Packs): Problem[] {
+/** What logs and plans share: pinned packs, and entries that use them. */
+function sessionChecks(data: Log | Plan, available: Packs) {
   const problems: Problem[] = [];
   const report = (where: string, found: Found) => {
     if (found) problems.push({ code: found[0], where, message: found[1] });
   };
 
   const pins = new Map<string, string>();
-  for (const pin of log.packs ?? []) {
+  for (const pin of data.packs ?? []) {
     const [name, version] = pin.split("@") as [string, string];
     if (pins.has(name)) {
       report("packs", ["duplicate_pin", `${name} is pinned twice`]);
@@ -414,7 +416,7 @@ function checkLog(log: Log, available: Packs): Problem[] {
     const version = pins.get(name);
     const what = section.slice(0, -1);
     if (version === undefined) {
-      report(where, ["unpinned_pack", `${fullId} is used, but ${name} is not listed in the log's packs`]);
+      report(where, ["unpinned_pack", `${fullId} is used, but ${name} is not listed under packs`]);
     } else if (available.versions(name).has(version)) { // otherwise reported above
       const [found] = available.find(section, fullId, pins);
       if (found) return found;
@@ -423,8 +425,41 @@ function checkLog(log: Log, available: Packs): Problem[] {
     return null;
   }
 
+  /** A target in a plan, with a from, a to, or both. */
+  function checkRange(value: Range<unknown>, spec: Field, where: string): void {
+    const dimension = dimensionOf(spec);
+    let ends = [value.from, value.to].filter((end) => end !== undefined);
+    if (dimension === "label") {
+      report(where, ["type", "a label cannot be a range"]);
+      return;
+    }
+    if (dimension === "level") {
+      const scaleId = value.scale ?? (spec as FieldObject).scale!;
+      const before = problems.length;
+      for (const level of ends) checkValue({ scale: scaleId, level }, spec, where);
+      if (problems.length > before) return;
+      const scale = lookup("scales", scaleId, where);
+      if (!scale) return;
+      ends = ends.map((level) => scale.levels.indexOf(level as string));
+    } else if (value.scale !== undefined) {
+      report(where, ["type", `only a level has a scale, not ${dimension}`]);
+      return;
+    } else {
+      const found = ends.map((end) => checkNumber(end, dimension)).find(Boolean);
+      if (found) {
+        report(where, found);
+        return;
+      }
+    }
+    if ((ends[0] as number) > (ends.at(-1) as number)) report(where, ["range", "from is higher than to"]);
+  }
+
   function checkValue(value: unknown, spec: Field, where: string): void {
     const dimension = dimensionOf(spec);
+    if (typeof value === "object" && value !== null && !Object.hasOwn(value, "level")) {
+      checkRange(value, spec, where);
+      return;
+    }
     const { values = [], scale: defaultScale = "" } = typeof spec === "string" ? {} as Partial<FieldObject> : spec;
     if (dimension === "label") {
       if (typeof value !== "string") report(where, ["type", `must be text, not ${show(value)}`]);
@@ -442,7 +477,7 @@ function checkLog(log: Log, available: Packs): Problem[] {
     }
   }
 
-  function checkEntry(entry: Entry, where: string): void {
+  function checkEntry(entry: Entry | PlanEntry, where: string): void {
     if ("group" in entry) {
       entry.group.forEach((inner, i) => checkEntry(inner, `${where}.group.${i}`));
       return;
@@ -450,9 +485,10 @@ function checkLog(log: Log, available: Packs): Problem[] {
     const exercise = lookup("exercises", entry.exercise, `${where}.exercise`);
     if (!exercise) return;
     entry.sets.forEach((performed, i) => {
-      for (const [field, value] of entries(performed)) {
+      for (const [field, value] of entries<unknown>(performed)) {
         const at = `${where}.sets.${i}.${field}`;
-        if (field === "at") report(at, checkTime(value as string));
+        if (field === "end") report(at, checkTime(value as string));
+        if (field === "rest" && typeof value === "object") checkRange(value as Range<number>, "time", at);
         if (RESERVED_FIELDS.has(field)) continue;
         const spec = get(exercise.fields, field);
         if (spec === undefined) report(at, ["unknown_field", `${entry.exercise} has no field ${show(field)}`]);
@@ -460,6 +496,20 @@ function checkLog(log: Log, available: Packs): Problem[] {
       }
     });
   }
+
+  function checkIds(sessions: { id: string }[]): void {
+    const ids = new Set<string>();
+    sessions.forEach(({ id }, i) => {
+      if (ids.has(id)) report(`sessions.${i}.id`, ["duplicate_session", `${show(id)} is used by an earlier session`]);
+      ids.add(id);
+    });
+  }
+
+  return { problems, report, lookup, checkRange, checkEntry, checkIds };
+}
+
+function checkLog(log: Log, available: Packs): Problem[] {
+  const { problems, report, lookup, checkEntry, checkIds } = sessionChecks(log, available);
 
   log.measurements?.forEach((m, i) => {
     report(`measurements.${i}.at`, checkTime(m.at));
@@ -474,11 +524,9 @@ function checkLog(log: Log, available: Packs): Problem[] {
     if (other !== exercise) report(`aliases.${alias}`, ["ambiguous_name", `${show(spoken(alias))} also means ${other}`]);
   }
 
-  const ids = new Set<string>();
+  checkIds(log.sessions ?? []);
   log.sessions?.forEach((session, i) => {
     const where = `sessions.${i}`;
-    if (ids.has(session.id)) report(`${where}.id`, ["duplicate_session", `${show(session.id)} is used by an earlier session`]);
-    ids.add(session.id);
     report(`${where}.start`, checkTime(session.start));
     session.sensors?.forEach((sensor, j) => {
       const at = `${where}.sensors.${j}`;
@@ -489,6 +537,23 @@ function checkLog(log: Log, available: Packs): Problem[] {
         report(at, ["range", "the average is higher than the max"]);
       }
     });
+    session.entries?.forEach((entry, j) => checkEntry(entry, `${where}.entries.${j}`));
+  });
+  return problems;
+}
+
+// --- Plans ------------------------------------------------------------------
+
+function checkPlan(plan: Plan, available: Packs): Problem[] {
+  const { problems, report, checkRange, checkEntry, checkIds } = sessionChecks(plan, available);
+  if (plan.start !== undefined) report("start", checkTime(plan.start));
+  checkIds(plan.sessions);
+  plan.sessions.forEach((session, i) => {
+    const where = `sessions.${i}`;
+    if (plan.repeat_every !== undefined && Math.max(...(session.days ?? [1])) > plan.repeat_every) {
+      report(`${where}.days`, ["range", `the plan starts again after day ${plan.repeat_every}`]);
+    }
+    if (typeof session.duration === "object") checkRange(session.duration, "time", `${where}.duration`);
     session.entries?.forEach((entry, j) => checkEntry(entry, `${where}.entries.${j}`));
   });
   return problems;
@@ -577,7 +642,7 @@ export function validate(texts: Dict<string>, packTexts: Dict<string> = {}): Dic
     const kind = kindOf(data);
     if (!problems.length) {
       problems = kind ? checkStructure(kind, data)
-        : [{ code: "structure", where: "", message: "cannot tell whether this is a pack, a log or analytics" }];
+        : [{ code: "structure", where: "", message: "cannot tell whether this is a pack, a log, a plan or analytics" }];
     }
     if (!problems.length && kind === "pack") problems = available.add(data as Pack);
     if (!problems.length) loaded.push([name, kind!, data]);
@@ -587,6 +652,7 @@ export function validate(texts: Dict<string>, packTexts: Dict<string> = {}): Dic
     results.set(name,
       kind === "pack" ? [...checkPack(data as Pack, available), ...checkAddOnly(data as Pack, available)]
       : kind === "log" ? checkLog(data as Log, available)
+      : kind === "plan" ? checkPlan(data as Plan, available)
       : checkAnalytics(data as Analytics, available));
   }
   return Object.fromEntries([...results].filter(([name, problems]) => problems.length || Object.hasOwn(texts, name)));

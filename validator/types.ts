@@ -58,7 +58,7 @@ export interface Pack {
 /** A number, a label, a level of the default scale, or a level of a stated scale. */
 export type Value = number | string | { scale: string; level: string };
 
-/** Field values by name. Three are reserved: `side` holds a Side, `rest` the seconds of rest after the set, and `at` when it was finished. */
+/** Field values by name. Three are reserved: `side` holds a Side, `rest` the seconds of rest after the set, and `end` when it was finished. */
 export type PerformedSet = Record<string, Value>;
 
 export interface ExerciseEntry {
@@ -85,6 +85,8 @@ export interface Session {
   start: string;
   /** Seconds. */
   duration?: number;
+  /** The planned session this was, as plan/session. */
+  planned?: string;
   sport?: string;
   place?: string;
   /** 1 active rest, 2 easy, 3 medium, 4 hard, 5 max. */
@@ -102,6 +104,52 @@ export interface Log {
   aliases?: Record<string, string>;
   measurements?: Measurement[];
   sessions?: Session[];
+}
+
+/** A target. At least one of from and to is there. */
+export interface Range<T> {
+  from?: T;
+  to?: T;
+  /** Only for levels, when not the field's default scale. */
+  scale?: string;
+}
+
+/** As PerformedSet, but any number or level may be a range, and there is no `end`. */
+export type PlannedSet = Record<string, Value | Range<number | string>>;
+
+export interface PlanExerciseEntry {
+  exercise: string;
+  tags?: string[];
+  notes?: string;
+  sets: PlannedSet[];
+}
+export interface PlanGroupEntry { group: PlanEntry[] }
+export type PlanEntry = PlanExerciseEntry | PlanGroupEntry;
+
+export interface PlanSession {
+  id: string;
+  /** Day 1 is the first day of the plan. */
+  days?: number[];
+  sport?: string;
+  place?: string;
+  /** Seconds. */
+  duration?: number | Range<number>;
+  /** How hard it should feel overall. */
+  effort?: Effort;
+  notes?: string;
+  entries?: PlanEntry[];
+}
+
+export interface Plan {
+  plan: string;
+  version: string;
+  description?: string;
+  packs: string[];
+  /** The date of day 1. */
+  start?: string;
+  /** Start again from day 1 after this many days. */
+  repeat_every?: number;
+  sessions: PlanSession[];
 }
 
 export interface Metric {

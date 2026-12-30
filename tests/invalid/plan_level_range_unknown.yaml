@@ -1,0 +1,10 @@
+# expect: unknown_level
+# says: '6D' is not a level
+plan: test
+version: "0.1"
+packs: [core@0.1, climbing@0.1]
+sessions:
+  - id: a
+    entries:
+      - exercise: climbing/boulder
+        sets: [{grade: {from: "6A", to: "6D"}}]

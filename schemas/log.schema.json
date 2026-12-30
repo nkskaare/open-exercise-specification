@@ -82,6 +82,10 @@
           "minimum": 0,
           "description": "Seconds from start to finish, breaks included."
         },
+        "planned": {
+          "$ref": "common.schema.json#/$defs/full_id",
+          "description": "The planned session this was, as plan/session."
+        },
         "sport": {
           "$ref": "common.schema.json#/$defs/text"
         },
@@ -226,7 +230,7 @@
           "minimum": 0,
           "description": "Rest after this set, in seconds."
         },
-        "at": {
+        "end": {
           "$ref": "common.schema.json#/$defs/timestamp"
         }
       },

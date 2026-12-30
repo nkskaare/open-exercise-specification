@@ -12,7 +12,7 @@ Parts marked **Provisional** are implemented as described but not yet confirmed.
 2. **Link, never inherit.** `family` is the only connection between exercises. It copies nothing. There is no extend, merge or override.
 3. **The spec never defines a sport.** "Football" is just a word. Installed packs give it meaning.
 4. **Anyone can define anything.** Duplicates are sorted out in analytics, never in the log.
-5. **The log holds facts, analytics holds opinions.** Changing a weight or formula never changes the log.
+5. **The log holds facts, the plan holds intentions, analytics holds opinions.** Changing a plan, weight or formula never changes the log.
 6. **Two fixed vocabularies, everything else user-defined:** dimensions (what is measured) and body parts (what is trained).
 
 ## Files
@@ -21,11 +21,12 @@ Parts marked **Provisional** are implemented as described but not yet confirmed.
 |---|---|---|
 | Pack | Exercises and scales | `pack` |
 | Log | Sessions and measurements: what was done | `sessions`, `measurements` or `packs` |
+| Plan | Sessions to do | `plan` |
 | Analytics | Weights, formulas, points, merged duplicates | `points`, `metrics` or `same_exercise` |
 
-In a pack, `version` is the pack's own version. In a log or analytics file, it is the version of this specification.
+In a pack, `version` is the pack's own version. In a log, plan or analytics file, it is the version of this specification.
 
-IDs of packs, exercises, scales, fields and metrics use lowercase letters, digits and underscores, and start with a letter. A full ID is `pack/name`.
+IDs of packs, plans, planned sessions, exercises, scales, fields and metrics use lowercase letters, digits and underscores, and start with a letter. A full ID is `pack/name`.
 
 ### YAML rules
 
@@ -210,7 +211,7 @@ push_up:
 
 ### Field names
 
-Any name is allowed except `side`, `rest` and `at`, which are [reserved for sets](#log). Packs in this repo use these names, so that they measure alike. Using them is recommended, not required.
+Any name is allowed except `side`, `rest` and `end`, which are [reserved for sets](#log). Packs in this repo use these names, so that they measure alike. Using them is recommended, not required.
 
 | Name | Dimension | Meaning |
 |---|---|---|
@@ -275,10 +276,11 @@ Once a log has sessions, the versions it pins never change. To use a new version
 
 **Several logs.** A person may have any number of logs, and they may overlap in time. Together they are one history: measurements in one log also match sessions in another.
 
-**Session.** `id` (unique in the log) and `start` are required. `sport`, `place`, `duration`, `effort`, `notes`, `sensors` and `entries` are optional.
+**Session.** `id` (unique in the log) and `start` are required. `sport`, `place`, `duration`, `planned`, `effort`, `notes`, `sensors` and `entries` are optional.
 
 - **Provisional:** `start` may be only a date, `"2026-12-30"`, when the time is not known. Never make up a time. Measurements then match the session by day, and sessions on the same day are in the order they are listed.
 - `effort` is how hard the session felt overall. A match with some all-out sprints can be a 5, although nobody is at max throughout. How hard the body worked along the way comes from biomarkers such as heart rate, in `sensors` and `measurements`. Analytics should keep the two apart: a session that felt harder than the heart rate suggests is useful to know. To track more detail, give your own exercise a field for it, such as reps left in the tank as a `count`.
+- **Provisional:** `planned` names the [planned](#plan) session this was, as `plan/session`. What was done may differ from what was planned.
 - **Provisional:** `duration` is the whole session in seconds, breaks included. It is separate from the `duration` of a set, and the two are never added together.
 
 **Entry.** Either an `exercise` with at least one set and optional `heard`, `tags` and `notes`, or a `group` of entries. Groups hold supersets and circuits and can nest. Warm-up is a tag, not an exercise.
@@ -293,7 +295,7 @@ The log has no way to say "a handful" or "some". Ask for a number, and an estima
 - **Provisional:** a `level` value is a level of the field's default scale, or `{scale: ..., level: ...}` to use any other scale. Whether two scales can be compared is a question for analytics.
 - **Provisional:** `side` is optional on any set: `left`, `right` or `both`. With `both`, the numbers apply to each side: 10 reps with 12 kg means 10 left and 10 right, with 12 kg on each side.
 - `rest` is optional on any set: the rest after it, in seconds. It also suits intervals, where each interval is a set. "90 seconds between sets" goes on every set but the last.
-- `at` is optional on any set: when it was finished, as a timestamp with a UTC offset. It is for sets logged as they are done, so that readings such as heart rate can be matched to them. Leave it out when a session is logged afterwards: the time of writing is not the time of the set. If a set has no `rest`, analytics may work it out from `at` and the next set's `at` and `duration`, but a logged `rest` wins.
+- `end` is optional on any set: when it was finished, as a timestamp with a UTC offset. It is for sets logged as they are done, so that readings such as heart rate can be matched to them. Leave it out when a session is logged afterwards: the time of writing is not the time of the set. If a set has no `rest`, analytics may work it out from `end` and the next set's `end` and `duration`, but a logged `rest` wins.
 
 **Sensors.** Continuous recordings for a session, of any numeric dimension. `file` is the recording, relative to the log. **Provisional:** `average` and `max` are for when the watch showed them but there is no file, as in "average pulse 150". At least one of the three is needed. If there is a file, it wins.
 
@@ -316,6 +318,44 @@ Case, hyphens and underscores do not matter when comparing names.
 So list packs from most to least personal: `my` first, then the sports, then `core`. With both `football` and `american_football` installed, the first one listed decides what a "game" of football is.
 
 `place` helps choose between scales, such as "blue" at different gyms.
+
+## Plan
+
+**Provisional.** A plan looks like a log, but says what to do instead of what was done.
+
+```yaml
+plan: winter_base
+version: "0.1"
+packs: [climbing@0.1, core@0.1]
+start: "2027-01-04"
+repeat_every: 7
+sessions:
+  - id: strength
+    days: [1, 4]
+    effort: 4
+    entries:
+      - exercise: core/leg_extension
+        sets: [{reps: {from: 8, to: 12}, load: 35, rest: 90}, {reps: {from: 8, to: 12}, load: 35}]
+  - id: bouldering
+    days: [6]
+    entries:
+      - exercise: climbing/boulder
+        sets: [{grade: {from: "5+", to: "6A+"}}]
+```
+
+See [`examples/plan.yaml`](examples/plan.yaml) for a longer one.
+
+**File.** `plan` (its ID), `version`, `packs` and `sessions` are required. `packs` pins packs as in a log. `description`, `start` and `repeat_every` are optional.
+
+**Days.** Day 1 is the first day of the plan. `start` is the date of day 1, so a plan without it can be started at any time. With `repeat_every: 7`, day 8 is day 1 again. For a plan that changes from week to week, leave `repeat_every` out and write every week in full.
+
+**Session.** Only `id` is required. `days` lists the days to do it on, and a plan without days is a list of sessions to do in turn. `sport`, `place`, `duration`, `effort`, `notes` and `entries` mean the same as in a log. `effort` is how hard the session should feel overall.
+
+**Entry and set.** As in a log, but without `heard` and `end`, which only make sense for something done.
+
+**Targets.** Any number or level in a set, and a session's `duration`, is either exact or a range: `{from: 8, to: 12}`, both included. `{from: 8}` is at least 8, and `{to: 8}` is at most 8. A range of levels may name another scale: `{scale: my/my_gym, from: blue}`. Labels and `effort` cannot be ranges.
+
+**Compared with the log.** A log session says which planned session it was with `planned: winter_base/strength`. How well the two match is for analytics. A plan may change or disappear at any time, so a log never needs its plan to be valid.
 
 ## Analytics
 
@@ -363,15 +403,17 @@ JSON Schemas in [`schemas/`](schemas) cover the structure. References between pa
 - An `effort` that is not a whole number from 1 to 5, and timestamps that are not real times
 - A `family` that is missing, points to itself, or points to an exercise that has a family
 - A body part listed as both primary and secondary
-- A field called `side`, `rest` or `at`
+- A field called `side`, `rest` or `end`
 - A `bodyweight` that is not above 0 and at most 1, or one on an exercise with a field called `load`
 - Within one pack, a spoken name that means two things in the same sport. A name that applies in a stated sport and one that applies anywhere do not clash, because the first wins
 - A `roughly` range that runs backwards or maps a scale to itself
-- A log that uses a pack it does not pin, pins one twice, or pins a version that is not available
+- A log or plan that uses a pack it does not pin, pins one twice, or pins a version that is not available
 - A pack version that is not add-only compared with the version before it, when both are available
 - An alias for an unknown exercise, or two aliases that sound the same but differ in meaning
 - A sensor with no file, average or max, or an average above its max
-- Two sessions in a log with the same `id`
+- A range in a plan with neither `from` nor `to`, or that runs backwards
+- A planned day after the plan starts again
+- Two sessions in a log or plan with the same `id`
 
 ## Open questions
 
@@ -381,7 +423,8 @@ JSON Schemas in [`schemas/`](schemas) cover the structure. References between pa
 4. Formula syntax for derived metrics, and sample rate for sensor data.
 5. Rest days. A day without a session may be rest, or simply not logged. The log cannot tell the two apart.
 6. Goals. The export needs them for useful advice. They are not facts about what was done, so they belong in analytics rather than the log, but their form is undecided.
-7. The export: contents and layout. It must bundle the definitions it uses and explain how each number was calculated.
+7. More in plans: loads as a share of the best lift, targets for heart rate, and rules for progression such as "add 2.5 kg a week". For now, write them in `notes`.
+8. The export: contents and layout. It must bundle the definitions it uses and explain how each number was calculated.
 
 ## Prior art
 

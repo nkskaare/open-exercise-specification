@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate packs, logs and analytics files.
+"""Validate packs, logs, plans and analytics files.
 
     python validator/validate.py FILE... [--packs DIR_OR_FILE ...]
 
@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCHEMAS = ROOT / "schemas"
 VOCABULARY = yaml.safe_load((SCHEMAS / "vocabulary.yaml").read_text(encoding="utf-8"))
 DIMENSIONS = VOCABULARY["dimensions"]
-RESERVED_FIELDS = {"side", "rest", "at"}
+RESERVED_FIELDS = {"side", "rest", "end"}
 
 
 @dataclass(frozen=True)
@@ -137,6 +137,7 @@ def kind_of(data):
     """Which part a file is, judged by its top-level keys."""
     if isinstance(data, dict):
         for kind, keys in (("pack", {"pack"}),
+                           ("plan", {"plan"}),
                            ("log", {"sessions", "measurements", "packs"}),
                            ("analytics", {"points", "metrics", "same_exercise"})):
             if keys & data.keys():
@@ -366,7 +367,8 @@ def check_time(text):
         return "timestamp", f"{text!r} is not a real time: {e}"
 
 
-def check_log(log, packs):
+def session_checks(data, packs):
+    """What logs and plans share: pinned packs, and entries that use them."""
     problems = []
 
     def report(where, found):
@@ -374,7 +376,7 @@ def check_log(log, packs):
             problems.append(Problem(found[0], where, found[1]))
 
     pins = {}
-    for pin in log.get("packs", []):
+    for pin in data.get("packs", []):
         name, version = pin.split("@")
         if name in pins:
             report("packs", ("duplicate_pin", f"{name} is pinned twice"))
@@ -388,7 +390,7 @@ def check_log(log, packs):
         name = full_id.split("/")[0]
         what = section[:-1]
         if name not in pins:
-            report(where, ("unpinned_pack", f"{full_id} is used, but {name} is not listed in the log's packs"))
+            report(where, ("unpinned_pack", f"{full_id} is used, but {name} is not listed under packs"))
         elif pins[name] in packs.by_name.get(name, {}):  # otherwise reported above
             found = packs.find(section, full_id, pins)
             if found:
@@ -396,9 +398,40 @@ def check_log(log, packs):
             report(where, (f"unknown_{what}", f"unknown {what} {full_id}"))
         return None
 
+    def check_range(value, spec, where):
+        """A target in a plan, with a from, a to, or both."""
+        dimension = dimension_of(spec)
+        ends = [value[key] for key in ("from", "to") if key in value]
+        if dimension == "label":
+            report(where, ("type", "a label cannot be a range"))
+            return
+        if dimension == "level":
+            scale_id = value.get("scale", spec["scale"])
+            before = len(problems)
+            for end in ends:
+                check_value({"scale": scale_id, "level": end}, spec, where)
+            if len(problems) > before:
+                return
+            scale = lookup("scales", scale_id, where)
+            if scale is None:
+                return
+            ends = [scale["levels"].index(end) for end in ends]
+        elif "scale" in value:
+            report(where, ("type", f"only a level has a scale, not {dimension}"))
+            return
+        else:
+            found = [f for f in (check_number(end, dimension) for end in ends) if f]
+            if found:
+                report(where, found[0])
+                return
+        if ends[0] > ends[-1]:
+            report(where, ("range", "from is higher than to"))
+
     def check_value(value, spec, where):
         dimension = dimension_of(spec)
-        if dimension == "label":
+        if isinstance(value, dict) and "level" not in value:
+            check_range(value, spec, where)
+        elif dimension == "label":
             if not isinstance(value, str):
                 report(where, ("type", f"must be text, not {value!r}"))
             elif value not in spec["values"]:
@@ -428,14 +461,29 @@ def check_log(log, packs):
         for i, performed in enumerate(entry["sets"]):
             for field, value in performed.items():
                 at = f"{where}.sets.{i}.{field}"
-                if field == "at":
+                if field == "end":
                     report(at, check_time(value))
+                if field == "rest" and isinstance(value, dict):
+                    check_range(value, "time", at)
                 if field in RESERVED_FIELDS:
                     continue
                 if field not in exercise["fields"]:
                     report(at, ("unknown_field", f"{entry['exercise']} has no field {field!r}"))
                 else:
                     check_value(value, exercise["fields"][field], at)
+
+    def check_ids(sessions):
+        ids = set()
+        for i, session in enumerate(sessions):
+            if session["id"] in ids:
+                report(f"sessions.{i}.id", ("duplicate_session", f"{session['id']!r} is used by an earlier session"))
+            ids.add(session["id"])
+
+    return problems, report, lookup, check_range, check_entry, check_ids
+
+
+def check_log(log, packs):
+    problems, report, lookup, _, check_entry, check_ids = session_checks(log, packs)
 
     for i, m in enumerate(log.get("measurements", [])):
         report(f"measurements.{i}.at", check_time(m["at"]))
@@ -448,12 +496,9 @@ def check_log(log, packs):
         if other != exercise:
             report(f"aliases.{alias}", ("ambiguous_name", f"{spoken(alias)!r} also means {other}"))
 
-    ids = set()
+    check_ids(log.get("sessions", []))
     for i, session in enumerate(log.get("sessions", [])):
         where = f"sessions.{i}"
-        if session["id"] in ids:
-            report(f"{where}.id", ("duplicate_session", f"{session['id']!r} is used by an earlier session"))
-        ids.add(session["id"])
         report(f"{where}.start", check_time(session["start"]))
         for j, sensor in enumerate(session.get("sensors", [])):
             for key in ("average", "max"):
@@ -461,6 +506,24 @@ def check_log(log, packs):
                     report(f"{where}.sensors.{j}.{key}", check_number(sensor[key], sensor["dimension"]))
             if "average" in sensor and "max" in sensor and sensor["average"] > sensor["max"]:
                 report(f"{where}.sensors.{j}", ("range", "the average is higher than the max"))
+        for j, entry in enumerate(session.get("entries", [])):
+            check_entry(entry, f"{where}.entries.{j}")
+    return problems
+
+
+# --- Plans ------------------------------------------------------------------
+
+def check_plan(plan, packs):
+    problems, report, _, check_range, check_entry, check_ids = session_checks(plan, packs)
+    if "start" in plan:
+        report("start", check_time(plan["start"]))
+    check_ids(plan["sessions"])
+    for i, session in enumerate(plan["sessions"]):
+        where = f"sessions.{i}"
+        if max(session.get("days", [1])) > plan.get("repeat_every", float("inf")):
+            report(f"{where}.days", ("range", f"the plan starts again after day {plan['repeat_every']}"))
+        if isinstance(session.get("duration"), dict):
+            check_range(session["duration"], "time", f"{where}.duration")
         for j, entry in enumerate(session.get("entries", [])):
             check_entry(entry, f"{where}.entries.{j}")
     return problems
@@ -520,7 +583,7 @@ def load_of(exercise, performed, body_mass=None):
 
 # --- Putting it together ----------------------------------------------------
 
-CHECKS = {"pack": lambda pack, packs: check_pack(pack, packs) + check_add_only(pack, packs), "log": check_log, "analytics": check_analytics}
+CHECKS = {"pack": lambda pack, packs: check_pack(pack, packs) + check_add_only(pack, packs), "log": check_log, "plan": check_plan, "analytics": check_analytics}
 
 
 def validate(texts, pack_texts=None):
@@ -533,7 +596,7 @@ def validate(texts, pack_texts=None):
         data, problems = load(text)
         kind = kind_of(data)
         if not problems and kind is None:
-            problems = [Problem("structure", "", "cannot tell whether this is a pack, a log or analytics")]
+            problems = [Problem("structure", "", "cannot tell whether this is a pack, a log, a plan or analytics")]
         elif not problems:
             problems = check_structure(kind, data)
         if not problems and kind == "pack":
@@ -547,7 +610,7 @@ def validate(texts, pack_texts=None):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Validate packs, logs and analytics files.")
+    parser = argparse.ArgumentParser(description="Validate packs, logs, plans and analytics files.")
     parser.add_argument("files", nargs="+", type=Path)
     parser.add_argument("--packs", nargs="+", type=Path, default=[ROOT / "packs"], metavar="PATH",
                         help="pack files, or folders of them, to look things up in (default: this repo's packs)")

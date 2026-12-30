@@ -11,7 +11,8 @@ sys.path.insert(0, str(ROOT / "validator"))
 import validate as v  # noqa: E402
 
 PACKS = {str(p): p.read_text(encoding="utf-8") for p in [*(ROOT / "packs").rglob("*.yaml"), ROOT / "examples" / "my.yaml"]}
-VALID = [*(ROOT / "tests" / "valid").glob("*.yaml"), ROOT / "examples" / "log.yaml", ROOT / "examples" / "analytics.yaml"]
+VALID = [*(ROOT / "tests" / "valid").glob("*.yaml"), ROOT / "examples" / "log.yaml", ROOT / "examples" / "analytics.yaml",
+         ROOT / "examples" / "plan.yaml"]
 INVALID = sorted((ROOT / "tests" / "invalid").glob("*.yaml"))
 
 

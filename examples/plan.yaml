@@ -1,0 +1,42 @@
+plan: winter_base
+version: "0.1"
+description: Two strength sessions, one easy run and one climbing session a week.
+packs: [my@0.1, climbing@0.1, running@0.1, core@0.1]
+start: "2027-01-04"  # a Monday
+repeat_every: 7
+sessions:
+  - id: strength
+    days: [1, 4]
+    sport: strength
+    effort: 4
+    notes: When all sets reach 12 reps, add weight next time.
+    entries:
+      - exercise: core/leg_extension
+        sets:
+          - {reps: {from: 8, to: 12}, load: 35, rest: 90}
+          - {reps: {from: 8, to: 12}, load: 35, rest: 90}
+          - {reps: {from: 8, to: 12}, load: 35}
+      - group:
+          - exercise: core/pull_up
+            sets: [{reps: {from: 5}}]
+          - exercise: core/plank
+            sets: [{duration: 45, rest: {from: 60, to: 120}}]
+  - id: easy_run
+    days: [3]
+    sport: running
+    duration: {from: 2400, to: 3600}
+    effort: 2
+    entries:
+      - exercise: running/run
+        notes: Slow enough to talk.
+        sets: [{distance: {to: 8000}}]
+  - id: bouldering
+    days: [6]
+    sport: climbing
+    place: my gym
+    entries:
+      - exercise: climbing/boulder
+        tags: [warmup]
+        sets: [{grade: {scale: my/my_gym, level: green}}]
+      - exercise: climbing/boulder
+        sets: [{grade: {from: "5+", to: "6A+"}}, {grade: {scale: my/my_gym, from: blue}}]

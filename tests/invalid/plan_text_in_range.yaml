@@ -1,0 +1,10 @@
+# expect: type
+# says: must be a number, not 'ten'
+plan: test
+version: "0.1"
+packs: [core@0.1, climbing@0.1]
+sessions:
+  - id: a
+    entries:
+      - exercise: core/pull_up
+        sets: [{reps: {from: 8, to: ten}}]

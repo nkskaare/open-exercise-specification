@@ -1,7 +1,7 @@
 # expect: reserved
-# says: 'at' is reserved
+# says: 'end' is reserved
 pack: test
 version: "0.1"
 exercises:
   jump:
-    fields: {reps: count, at: time}
+    fields: {reps: count, end: time}

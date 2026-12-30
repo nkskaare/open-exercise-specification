@@ -32,7 +32,7 @@ Run both test suites before every commit. `npm test` builds the TypeScript valid
 - **New versions are add-only.** `SPEC.md` lists what may change. A changed meaning gets a new ID.
 - **No inheritance.** Write each exercise out in full, even when it repeats another. `family` is only a link.
 - **No sports in the spec, schemas or validator.** Anything about a particular sport belongs in a pack.
-- **Facts in the log, opinions in analytics.** Do not add derived values such as pace or volume to a log.
+- **Facts in the log, intentions in the plan, opinions in analytics.** Do not add derived values such as pace or volume to a log.
 - **Dimensions and body parts are fixed.** Do not add one to make an exercise fit. Propose it to the maintainer first.
 - **No personal training data.** This repo is public. Examples must be made up.
 

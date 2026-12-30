@@ -1,0 +1,6 @@
+# expect: duplicate_session
+# says: 'a' is used by an earlier session
+plan: test
+version: "0.1"
+packs: []
+sessions: [{id: a}, {id: a}]

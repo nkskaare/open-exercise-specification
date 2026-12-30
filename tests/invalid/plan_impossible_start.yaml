@@ -1,0 +1,11 @@
+# expect: timestamp
+# says: not a real time
+plan: test
+version: "0.1"
+packs: [core@0.1, climbing@0.1]
+start: "2027-02-30"
+sessions:
+  - id: a
+    entries:
+      - exercise: core/pull_up
+        sets: [{}]
