@@ -66,7 +66,7 @@ sessions:
       - {dimension: heart_rate, source: watch, average: 150, max: 172}
     entries:
       - exercise: running/run
-        sets: [{distance: 5000, duration: 1650, elevation_gain: 60, cadence: 168}]
+        sets: [{distance: 5000, duration: 1650, ascent: 60, cadence: 168}]
       - exercise: core/one_arm_row
         sets:
           - {reps: 10, load: 20, side: left, end: "2026-12-30T07:35:10+01:00"}

@@ -206,7 +206,7 @@ Any name is allowed except `side`, `rest` and `end`, which are [reserved for set
 | `added_load` | `mass` | On top of body weight. Negative when assisted |
 | `duration` | `time` | How long it took |
 | `distance` | `distance` | How far |
-| `elevation_gain` | `elevation` | Metres climbed |
+| `ascent` | `elevation` | Metres climbed |
 | `descent` | `elevation` | Metres descended, as a positive number |
 | `cadence` | `frequency` | Steps, strokes or turns per minute |
 | `attempts` | `count` | Tries, including the last |

@@ -4,17 +4,17 @@ exercises:
   ski:
     description: Cross-country skiing in any style, or when the style is not known. One set per trip, or per interval.
     say: {words: [skiing, cross-country skiing, x-country skiing, XC skiing], in: [x-country skiing, cross-country skiing, skiing]}
-    fields: {distance: distance, duration: time, elevation_gain: elevation}
+    fields: {distance: distance, duration: time, ascent: elevation}
     trains: {primary: [quads, glutes, lats, triceps], secondary: [hamstrings, calves, abs]}
   classic_ski:
     description: Cross-country skiing with the skis parallel, usually in tracks, kicking straight back.
     say: {words: [classic, classic skiing], in: [x-country skiing, cross-country skiing, skiing]}
     family: x_country_skiing/ski
-    fields: {distance: distance, duration: time, elevation_gain: elevation}
+    fields: {distance: distance, duration: time, ascent: elevation}
     trains: {primary: [quads, glutes, lats, triceps], secondary: [hamstrings, calves, abs]}
   skate_ski:
     description: Cross-country skiing with the skis in a V, pushing off sideways.
     say: {words: [skating, skate skiing], in: [x-country skiing, cross-country skiing, skiing]}
     family: x_country_skiing/ski
-    fields: {distance: distance, duration: time, elevation_gain: elevation}
+    fields: {distance: distance, duration: time, ascent: elevation}
     trains: {primary: [quads, glutes, abductors], secondary: [lats, triceps, adductors, calves, abs]}

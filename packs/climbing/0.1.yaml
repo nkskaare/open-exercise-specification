@@ -23,7 +23,7 @@ exercises:
     fields:
       grade: {dimension: level, scale: climbing/french_route}
       attempts: count
-      elevation_gain: elevation
+      ascent: elevation
       result: {dimension: label, values: [onsight, flash, redpoint, fail]}
     trains: {primary: [forearms, finger_tendons], secondary: [lats, upper_back, abs]}
   finger_hang:

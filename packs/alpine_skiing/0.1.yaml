@@ -51,5 +51,5 @@ exercises:
   ski_touring:
     description: "Climbing on skis with skins under them, and skiing back down. One set for the whole trip, or one for each climb."
     say: {words: [ski tour, touring, skinning, randonnée], in: [ski touring, alpine skiing, skiing]}
-    fields: {distance: distance, duration: time, elevation_gain: elevation, descent: elevation}
+    fields: {distance: distance, duration: time, ascent: elevation, descent: elevation}
     trains: {primary: [quads, glutes, hip_flexors], secondary: [hamstrings, calves, adductors, abs]}
