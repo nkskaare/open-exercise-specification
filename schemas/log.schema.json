@@ -52,7 +52,12 @@
           "$ref": "common.schema.json#/$defs/text"
         },
         "start": {
-          "$ref": "common.schema.json#/$defs/timestamp"
+          "$ref": "common.schema.json#/$defs/start"
+        },
+        "duration": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Seconds from start to finish, breaks included."
         },
         "packs": {
           "type": "array",
@@ -161,6 +166,10 @@
               "$ref": "#/$defs/set"
             },
             "minItems": 1
+          },
+          "incomplete": {
+            "type": "boolean",
+            "description": "More was done than the sets say, but not how much."
           }
         },
         "required": [

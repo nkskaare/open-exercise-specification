@@ -1,0 +1,6 @@
+# expect: timestamp
+# says: not a real time
+version: "0.1"
+sessions:
+  - id: a
+    start: "2026-02-30"

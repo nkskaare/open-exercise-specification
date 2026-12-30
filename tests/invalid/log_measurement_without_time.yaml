@@ -1,0 +1,5 @@
+# expect: structure
+# says: UTC offset
+version: "0.1"
+measurements:
+  - {at: "2026-12-30", dimension: heart_rate, value: 50}

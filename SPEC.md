@@ -233,15 +233,20 @@ sessions:
 
 See [`examples/log.yaml`](examples/log.yaml) for a longer one.
 
-**Session.** `id` (unique in the log) and `start` are required, and `packs` too when there are `entries`. `sport`, `place`, `body_mass` (kg), `effort` (1 to 10), `sensors` and `entries` are optional. `body_mass` is per session because bodyweight volume needs it.
+**Session.** `id` (unique in the log) and `start` are required, and `packs` too when there are `entries`. `sport`, `place`, `duration`, `body_mass` (kg), `effort` (1 to 10), `sensors` and `entries` are optional. `body_mass` is per session because bodyweight volume needs it.
+
+- **Provisional:** `start` may be only a date, `"2026-12-30"`, when the time is not known. Never make up a time. Measurements then match the session by day, and sessions on the same day are in the order they are listed.
+- **Provisional:** `duration` is the whole session in seconds, breaks included. It is separate from the `duration` of a set, and the two are never added together.
 
 **Packs.** Each session pins the packs it was logged with, as `pack@version`. It is always read with those versions, so installing or upgrading a pack never changes an old session. Entries store full IDs. The order matters when [resolving a spoken name](#resolving-a-spoken-name).
 
-**Entry.** Either an `exercise` with at least one set and optional `heard` and `tags`, or a `group` of entries. Groups hold supersets and circuits and can nest. Warm-up is a tag, not an exercise.
+**Entry.** Either an `exercise` with at least one set and optional `heard`, `tags` and `incomplete`, or a `group` of entries. Groups hold supersets and circuits and can nest. Warm-up is a tag, not an exercise.
 
-**Set.** All fields are optional. "Played football for an hour" is a valid log, and so is `{}`.
+**Provisional:** `incomplete: true` says that more was done than the sets show, but not how much. "A handful of purple boulders" is one purple set, marked incomplete. The sets did happen, but analytics must treat their totals as a minimum.
 
-- Values are always in the stored unit of their dimension. Input is converted first, and the original phrase stays in `heard`.
+**Set.** All fields are optional, and one left out is unknown, not zero. "Played football for an hour" is a valid log, and so is `{}`.
+
+- Values are always in the stored unit of their dimension. Input is converted first, and the original phrase stays in `heard`. A range, such as 4 to 5 metres, becomes its midpoint (**provisional**).
 - **Provisional:** a `level` value is a level of the field's default scale, or `{scale: ..., level: ...}` to use any other scale. Whether two scales can be compared is a question for analytics.
 - **Provisional:** `side` is optional on any set: `left`, `right` or `both`. With `both`, the numbers apply to each side: 10 reps with 12 kg means 10 left and 10 right, with 12 kg on each side.
 
@@ -249,7 +254,7 @@ See [`examples/log.yaml`](examples/log.yaml) for a longer one.
 
 **Measurements (provisional).** Single readings of any numeric dimension, with a timestamp. They sit outside sessions, so a morning reading fits, and are matched to sessions by time.
 
-Timestamps are ISO 8601 with a UTC offset: `"2026-12-30T06:30:00+01:00"`.
+Except for a `start` with only a date, timestamps are ISO 8601 with a UTC offset: `"2026-12-30T06:30:00+01:00"`.
 
 ### Resolving a spoken name
 
@@ -310,7 +315,8 @@ JSON Schemas in [`schemas/`](schemas) cover the structure. References between pa
 2. Final name. Domains, package names and trademarks are unchecked.
 3. Further dimensions. Adding one only needs a minor spec version. Renaming or splitting one breaks old logs.
 4. Formula syntax for derived metrics, and sample rate for sensor data.
-5. The export: contents and layout. It must bundle the definitions it uses and explain how each number was calculated.
+5. Rest days. A day without a session may be rest, or simply not logged. The log cannot tell the two apart.
+6. The export: contents and layout. It must bundle the definitions it uses and explain how each number was calculated.
 
 ## Prior art
 

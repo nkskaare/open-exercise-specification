@@ -74,7 +74,7 @@ exercises:
     trains: {primary: [chest], secondary: [triceps, front_shoulders]}
   incline_bench_press:
     description: Bench press on a bench with a raised back. Load includes the bar.
-    say: {words: [incline bench, incline press]}
+    say: {words: [incline bench, incline press, inclined bench press]}
     family: core/bench_press
     fields: {reps: count, load: mass, bench_angle: angle}
     trains: {primary: [chest, front_shoulders], secondary: [triceps]}
@@ -112,6 +112,7 @@ exercises:
     trains: {primary: [quads, glutes], secondary: [adductors, hamstrings]}
   leg_press:
     description: Seated in a machine, push a weighted platform away with the feet.
+    say: {words: [leg push]}
     fields: {reps: count, load: mass}
     trains: {primary: [quads, glutes], secondary: [adductors, hamstrings]}
   leg_extension:
@@ -143,6 +144,13 @@ exercises:
     say: {words: [calf raises]}
     fields: {reps: count, added_load: mass}
     trains: {primary: [calves]}
+
+  # Whole body and warm-up
+  stationary_bike:
+    description: Pedalling on a bike that stands still.
+    say: {words: [bike, exercise bike, spinning bike]}
+    fields: {duration: duration, distance: distance, power: power, cadence: frequency}
+    trains: {primary: [quads], secondary: [glutes, hamstrings, calves]}
 
   # Core
   plank:

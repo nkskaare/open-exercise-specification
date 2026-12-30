@@ -14,6 +14,7 @@ exercises:
     fields:
       grade: {dimension: level, scale: climbing/french_boulder}
       attempts: count
+      wall_height: length
       result: {dimension: label, values: [flash, send, fail]}
     trains: {primary: [forearms, finger_tendons], secondary: [lats, upper_back, abs]}
   route:
