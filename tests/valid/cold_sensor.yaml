@@ -1,0 +1,7 @@
+# A sensor may have only a max, and it may be negative where the dimension allows it.
+version: "0.1"
+packs: []
+sessions:
+  - id: a
+    start: "2026-01-10"
+    sensors: [{dimension: temperature, max: -5}]

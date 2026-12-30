@@ -1,0 +1,32 @@
+{
+  "name": "open-exercise-specification",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Validator, schemas, vocabulary and packs for the Open Exercise Specification",
+  "license": "MIT",
+  "type": "module",
+  "exports": "./dist/validate.js",
+  "types": "./dist/validate.d.ts",
+  "files": [
+    "dist",
+    "schemas",
+    "packs",
+    "SPEC.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "embed": "node validator/embed.mjs",
+    "build": "npm run embed && tsc",
+    "prepare": "npm run build",
+    "test": "npm run build && node --test tests/validator.test.mjs"
+  },
+  "dependencies": {
+    "ajv": "^8.21.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2"
+  }
+}

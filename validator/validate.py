@@ -50,10 +50,12 @@ AMBIGUOUS = re.compile(
     r"""(?ix) ^(?:
         y|yes|n|no|on|off                       # booleans in 1.1
       | [-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+(?:\.[0-9_]*)?   # 27:30 is 1650 in 1.1
+      | =                                       # a special value in 1.1
       | [-+]?0[0-9_]+                           # octal in 1.1
       | [-+]?0[box][0-9a-f_]+
       | [-+]?[0-9][0-9_]*_[0-9_]*(?:\.[0-9_]*)? # 1_000
       | [-+]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)e[0-9]+   # 1e3 is text in 1.1
+      | [-+]\.[0-9]+(?:e[-+]?[0-9]+)?           # -.5 is text to some parsers
       | [0-9]{4}-[0-9]{1,2}-[0-9]{1,2}(?:[t\s].*)? # timestamps
     )$"""
 )
@@ -440,7 +442,7 @@ def check_log(log, packs):
             for key in ("average", "max"):
                 if key in sensor:
                     report(f"{where}.sensors.{j}.{key}", check_number(sensor[key], sensor["dimension"]))
-            if sensor.get("average", 0) > sensor.get("max", float("inf")):
+            if "average" in sensor and "max" in sensor and sensor["average"] > sensor["max"]:
                 report(f"{where}.sensors.{j}", ("range", "the average is higher than the max"))
         for j, entry in enumerate(session.get("entries", [])):
             check_entry(entry, f"{where}.entries.{j}")

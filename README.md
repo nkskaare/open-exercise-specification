@@ -66,6 +66,29 @@ python validator/validate.py examples/*.yaml
 
 The packs in this repo are always available. List your own pack among the files, or use `--packs` to look elsewhere.
 
+### In TypeScript or JavaScript
+
+The same validator, with types and the packs included. It works in Node 20 or later, and in browsers.
+
+```bash
+npm install github:nkskaare/open-exercise-specification
+```
+
+```ts
+import { validate, packs } from "open-exercise-specification";
+
+const { log } = validate({ log: text }, { ...packs, my: myPackText });
+for (const { where, message } of log) console.log(`${where}: ${message}`);
+```
+
+`validate` takes YAML text by name and returns the problems by name, with an empty list for a valid file. Also exported: `load`, which parses a file, `vocabulary`, which has the units and conversion factors, `spoken`, which normalises a spoken name for comparison, and types such as `Log` and `Pack`.
+
+To write YAML that always passes the [quoting rules](SPEC.md#yaml-rules), use the `yaml` package like this:
+
+```ts
+stringify(data, { defaultStringType: "QUOTE_DOUBLE", aliasDuplicateObjects: false });
+```
+
 ## For AI: turning speech into a log
 
 Read [`SPEC.md`](SPEC.md) and the packs the log uses. Then:
@@ -88,7 +111,7 @@ To read a log, look up each exercise in the pack version its log names. Values a
 | [`schemas/`](schemas) | JSON Schemas, and the fixed vocabulary with unit conversions |
 | [`packs/`](packs) | Core strength exercises, climbing, running, cross-country skiing, football |
 | [`examples/`](examples) | A log, a user's own pack, and analytics |
-| [`validator/`](validator) | The validator |
+| [`validator/`](validator) | The validator, in Python and in TypeScript |
 | [`tests/`](tests) | Tests, with a failing file for each kind of mistake |
 | [`AGENTS.md`](AGENTS.md) | Instructions for AI agents, and other contributors, changing this repo |
 

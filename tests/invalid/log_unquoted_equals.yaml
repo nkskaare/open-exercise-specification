@@ -1,0 +1,5 @@
+# expect: quote
+# says: = means different things
+version: "0.1"
+measurements:
+  - {at: "2026-12-30T06:30:00Z", dimension: heart_rate, value: 50, source: =}

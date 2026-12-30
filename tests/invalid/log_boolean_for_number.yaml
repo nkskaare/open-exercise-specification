@@ -1,5 +1,5 @@
 # expect: structure
-# says: True is not of type
+# says: is not of type
 version: "0.1"
 packs: [core@0.1, climbing@0.1, my@0.1]
 sessions:

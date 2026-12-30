@@ -9,14 +9,22 @@ pip install -r validator/requirements.txt pytest
 ```
 
 ```bash
+npm install
+```
+
+```bash
 python -m pytest
+```
+
+```bash
+npm test
 ```
 
 ```bash
 python validator/validate.py examples/*.yaml
 ```
 
-Run the tests before every commit.
+Run both test suites before every commit. `npm test` builds the TypeScript validator first.
 
 ## Rules that are easy to break
 
@@ -33,10 +41,12 @@ Run the tests before every commit.
 | Change | Also update |
 |---|---|
 | A dimension, unit or body part | `schemas/vocabulary.yaml`, `schemas/common.schema.json`, the tables in `SPEC.md` |
-| The structure of a file | The schema, `SPEC.md`, the examples, and `README.md` if it shows it |
-| A validation rule | `validator/validate.py`, the list in `SPEC.md`, and a new file in `tests/invalid/` |
+| The structure of a file | The schema, `validator/types.ts`, `SPEC.md`, the examples, and `README.md` if it shows it |
+| A validation rule | `validator/validate.py` and `validator/validate.ts`, the list in `SPEC.md`, and a new file in `tests/invalid/` |
 
-Structure belongs in the JSON Schemas. Only what they cannot express, such as references between files, belongs in `validate.py`.
+Structure belongs in the JSON Schemas. Only what they cannot express, such as references between files, belongs in the validators.
+
+The Python and TypeScript validators must accept and reject the same files, with the same error codes. Both test suites run the files in `tests/`, so put new cases there rather than in one suite's code. `validator/embedded.ts` and `dist/` are generated; do not edit or commit them.
 
 A file in `tests/invalid/` contains exactly one mistake. Its first two lines give the expected error code and part of the message:
 

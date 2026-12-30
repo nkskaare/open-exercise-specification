@@ -33,7 +33,8 @@ Files must mean the same to every YAML parser, so:
 
 - Quote `version` (`0.10` becomes `0.1`), grades and other levels (`5` becomes a number), and timestamps.
 - Quote words that some parsers read as true or false: `yes`, `no`, `on`, `off`, `y`, `n`.
-- Write numbers as plain decimals. `27:30`, `1e3`, `010` and `1_000` are rejected. Some parsers silently read `27:30` as 1650.
+- Write numbers as plain decimals. `27:30`, `1e3`, `010`, `-.5` and `1_000` are rejected. Some parsers silently read `27:30` as 1650.
+- Quote a lone `=`, which has a special meaning to some parsers.
 - A key may appear only once in a mapping.
 - Anchors, aliases and merge keys (`&`, `*`, `<<`) are not allowed. They would bring inheritance back.
 
@@ -309,7 +310,7 @@ All numbers here are placeholders.
 
 ## Validation
 
-JSON Schemas in [`schemas/`](schemas) cover the structure. References between parts need code, which is in [`validator/`](validator). A validator must reject:
+JSON Schemas in [`schemas/`](schemas) cover the structure. References between parts need code, which is in [`validator/`](validator), in Python and in TypeScript. A validator must reject:
 
 - Anything that breaks the [YAML rules](#yaml-rules)
 - Unknown properties, exercises, fields, scales, levels, label values, dimensions, units or body parts

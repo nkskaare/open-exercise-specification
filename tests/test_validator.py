@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "validator"))
@@ -55,44 +56,17 @@ def test_each_log_keeps_its_own_version():
     assert results == {"new log": []}
 
 
-BEFORE = """
-pack: x
-version: "0.9"
-scales:
-  s: {levels: [low, high], roughly: {scale: climbing/french_boulder, map: {low: ["4", "5"]}}}
-exercises:
-  base: {fields: {reps: count}}
-  a:
-    family: x/base
-    fields: {reps: count, s: {dimension: level, scale: x/s}, r: {dimension: label, values: [won, lost]}}
-    trains: {primary: [quads], secondary: [calves]}
-"""
+ADD_ONLY = yaml.safe_load((ROOT / "tests" / "add_only.yaml").read_text(encoding="utf-8"))
 
 
-@pytest.mark.parametrize("old, new, where", [
-    # Additions, and changes to what does not affect meaning.
-    ("[low, high]", "[lowest, low, middle, high]", None),
-    ('{low: ["4", "5"]}', '{low: ["4", "5"], high: ["6A", "7A"]}', None),
-    ("[won, lost]", "[drawn, lost, won]", None),
-    ("{fields: {reps: count}}", "{link: https://example.org/b, say: {words: [b]}, fields: {reps: {dimension: count}, laps: count}, trains: {primary: [abs]}}", None),
-    # Everything else needs a new ID.
-    ("[low, high]", "[high, low]", "scales.s.levels"),
-    ('["4", "5"]', '["4", "6A"]', "scales.s.roughly"),
-    (', roughly: {scale: climbing/french_boulder, map: {low: ["4", "5"]}}', "", "scales.s.roughly"),
-    ("[won, lost]", "[won]", "exercises.a.fields.r"),
-    ("{reps: count, s:", "{reps: time, s:", "exercises.a.fields.reps"),
-    ("{reps: count, s:", "{s:", "exercises.a.fields.reps"),
-    ("scale: x/s", "scale: climbing/french_route", "exercises.a.fields.s"),
-    ("    family: x/base\n", "", "exercises.a.family"),
-    ("[calves]", "[abs]", "exercises.a.trains"),
-    ("  a:\n", "  b:\n", "exercises.a"),
-])
-def test_packs_are_add_only(old, new, where):
-    assert old in BEFORE
-    after = BEFORE.replace(old, new, 1).replace('"0.9"', '"0.10"')
-    results = v.validate({"before": BEFORE, "after": after}, PACKS)
+@pytest.mark.parametrize("case", ADD_ONLY["cases"], ids=lambda c: c["from"].strip()[:30])
+def test_packs_are_add_only(case):
+    before = ADD_ONLY["before"]
+    assert case["from"] in before
+    after = before.replace(case["from"], case["to"], 1).replace('"0.9"', '"0.10"')
+    results = v.validate({"before": before, "after": after}, PACKS)
     assert results["before"] == []
-    assert [(p.code, p.where) for p in results["after"]] == ([("not_add_only", where)] if where else [])
+    assert [(p.code, p.where) for p in results["after"]] == ([("not_add_only", case["where"])] if case["where"] else [])
 
 
 def test_same_pack_twice():

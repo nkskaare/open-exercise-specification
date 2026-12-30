@@ -1,0 +1,56 @@
+# Shared by both validators' tests. Version 0.10 is made by replacing `from` with `to`
+# in version 0.9. `where` is where the problem must be, or null if the change is allowed.
+before: |
+  pack: x
+  version: "0.9"
+  scales:
+    s: {levels: [low, high], roughly: {scale: climbing/french_boulder, map: {low: ["4", "5"]}}}
+  exercises:
+    base: {fields: {reps: count}}
+    a:
+      family: x/base
+      fields: {reps: count, s: {dimension: level, scale: x/s}, r: {dimension: label, values: [won, lost]}}
+      trains: {primary: [quads], secondary: [calves]}
+cases:
+  - from: '[low, high]'
+    to: '[lowest, low, middle, high]'
+    where: null
+  - from: '{low: ["4", "5"]}'
+    to: '{low: ["4", "5"], high: ["6A", "7A"]}'
+    where: null
+  - from: '[won, lost]'
+    to: '[drawn, lost, won]'
+    where: null
+  - from: '{fields: {reps: count}}'
+    to: '{link: https://example.org/b, say: {words: [b]}, fields: {reps: {dimension: count}, laps: count}, trains: {primary: [abs]}}'
+    where: null
+  - from: '[low, high]'
+    to: '[high, low]'
+    where: scales.s.levels
+  - from: '["4", "5"]'
+    to: '["4", "6A"]'
+    where: scales.s.roughly
+  - from: ', roughly: {scale: climbing/french_boulder, map: {low: ["4", "5"]}}'
+    to: ''
+    where: scales.s.roughly
+  - from: '[won, lost]'
+    to: '[won]'
+    where: exercises.a.fields.r
+  - from: '{reps: count, s:'
+    to: '{reps: time, s:'
+    where: exercises.a.fields.reps
+  - from: '{reps: count, s:'
+    to: '{s:'
+    where: exercises.a.fields.reps
+  - from: 'scale: x/s'
+    to: 'scale: climbing/french_route'
+    where: exercises.a.fields.s
+  - from: "    family: x/base\n"
+    to: ''
+    where: exercises.a.family
+  - from: '[calves]'
+    to: '[abs]'
+    where: exercises.a.trains
+  - from: "  a:\n"
+    to: "  b:\n"
+    where: exercises.a
