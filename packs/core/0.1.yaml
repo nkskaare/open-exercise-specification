@@ -1,6 +1,9 @@
 pack: core
 version: "0.1"
 description: Common strength exercises that belong to no particular sport.
+scales:
+  lever:  # How far the legs are stretched out in a lever or planche.
+    levels: [tuck, advanced tuck, straddle, full]
 exercises:
 
   # Pull
@@ -62,6 +65,30 @@ exercises:
     family: core/biceps_curl
     fields: {reps: count, load: mass}
     trains: {primary: [biceps], secondary: [forearms]}
+  archer_pull_up:
+    description: Wide pull-up towards one hand while the other arm stays nearly straight.
+    link: https://wger.de/en/exercise/1545/view/
+    say: {words: [archer pull-ups]}
+    family: core/pull_up
+    fields: {reps: count, added_load: mass}
+    trains: {primary: [lats], secondary: [biceps, upper_back, forearms]}
+  muscle_up:
+    description: "From a hang under a bar, pull up and over it in one movement, then press to straight arms above it."
+    link: https://wger.de/en/exercise/423/view/
+    say: {words: [muscle-ups, bar muscle-up]}
+    fields: {reps: count, added_load: mass}
+    trains: {primary: [lats, triceps], secondary: [chest, biceps, upper_back, forearms, front_shoulders]}
+  inverted_row:
+    description: "Hang under a low bar with a straight body and the heels on the floor, and pull the chest to the bar."
+    link: https://wger.de/en/exercise/1198/view/
+    say: {words: [inverted rows, bodyweight row, australian pull-up]}
+    fields: {reps: count, added_load: mass}
+    trains: {primary: [upper_back, lats], secondary: [biceps, rear_shoulders, forearms]}
+  dead_hang:
+    description: Hang still from a bar with straight arms.
+    say: {words: [bar hang]}
+    fields: {duration: time, added_load: mass}
+    trains: {primary: [forearms], secondary: [lats]}
 
   # Push
   push_up:
@@ -106,6 +133,144 @@ exercises:
     say: {words: [pushdown, tricep pushdown]}
     fields: {reps: count, load: mass}
     trains: {primary: [triceps]}
+  diamond_push_up:
+    description: Push-up with the hands close together under the chest.
+    link: https://wger.de/en/exercise/386/view/
+    say: {words: [diamond push-ups, close grip push-up]}
+    family: core/push_up
+    fields: {reps: count, added_load: mass}
+    trains: {primary: [triceps, chest], secondary: [front_shoulders, abs]}
+  pike_push_up:
+    description: "With the hips high and the body in an upside-down V, lower the head towards the floor and press back up."
+    link: https://wger.de/en/exercise/454/view/
+    say: {words: [pike push-ups]}
+    family: core/push_up
+    fields: {reps: count, added_load: mass}
+    trains: {primary: [front_shoulders], secondary: [triceps, side_shoulders, traps]}
+  bench_dip:
+    description: "With the hands on a bench behind you and the feet on the floor or another bench, bend the elbows to lower the hips, and press back up."
+    link: https://wger.de/en/exercise/197/view/
+    say: {words: [bench dips]}
+    family: core/dip
+    fields: {reps: count, added_load: mass}
+    trains: {primary: [triceps], secondary: [chest, front_shoulders]}
+
+  # Gymnastics rings
+  ring_pull_up:
+    description: Pull-up on gymnastics rings, which are free to turn.
+    say: {words: [ring pull-ups, pull-up on rings, pull-ups on rings]}
+    family: core/pull_up
+    fields: {reps: count, added_load: mass}
+    trains: {primary: [lats], secondary: [biceps, forearms, upper_back]}
+  ring_row:
+    description: "Lean back holding gymnastics rings, with a straight body and the feet on the floor, and pull the chest to the rings. The closer to lying, the harder."
+    link: https://wger.de/en/exercise/2678/view/
+    say: {words: [ring rows]}
+    family: core/inverted_row
+    fields: {reps: count, added_load: mass}
+    trains: {primary: [upper_back, lats], secondary: [biceps, rear_shoulders, forearms]}
+  ring_muscle_up:
+    description: "From a hang under gymnastics rings, pull up and over them in one movement, then press to straight arms."
+    say: {words: [ring muscle-ups, muscle-up on rings]}
+    family: core/muscle_up
+    fields: {reps: count, added_load: mass}
+    trains: {primary: [lats, triceps], secondary: [chest, biceps, upper_back, forearms, front_shoulders]}
+  ring_push_up:
+    description: Push-up with each hand on a gymnastics ring just above the floor.
+    link: https://wger.de/en/exercise/2764/view/
+    say: {words: [ring push-ups, push-up on rings, push-ups on rings]}
+    family: core/push_up
+    fields: {reps: count, added_load: mass}
+    trains: {primary: [chest], secondary: [triceps, front_shoulders, abs]}
+  ring_dip:
+    description: Dip on gymnastics rings.
+    link: https://wger.de/en/exercise/501/view/
+    say: {words: [ring dips, dips on rings]}
+    family: core/dip
+    fields: {reps: count, added_load: mass}
+    trains: {primary: [chest, triceps], secondary: [front_shoulders]}
+  ring_fly:
+    description: "Lean forward with a hand in each gymnastics ring, open nearly straight arms out to the sides, and bring them back together."
+    link: https://wger.de/en/exercise/2763/view/
+    say: {words: [ring flies, ring flyes, ring chest fly]}
+    fields: {reps: count, added_load: mass}
+    trains: {primary: [chest], secondary: [front_shoulders, biceps, abs]}
+  ring_support:
+    description: Hold yourself up on gymnastics rings with straight arms at the sides.
+    link: https://wger.de/en/exercise/1832/view/
+    say: {words: [ring support hold, support hold]}
+    fields: {duration: time, added_load: mass}
+    trains: {primary: [triceps, chest], secondary: [front_shoulders, lats, abs]}
+  skin_the_cat:
+    description: "Hang from rings or a bar, lift the legs and rotate backwards between the arms until the body hangs behind them, and return."
+    fields: {reps: count}
+    trains: {primary: [lats, abs], secondary: [rear_shoulders, chest, hip_flexors, forearms]}
+  iron_cross:
+    description: Hold the body upright on gymnastics rings with straight arms out to the sides.
+    fields: {duration: time}
+    trains: {primary: [lats, chest], secondary: [biceps, triceps, front_shoulders]}
+
+  # Handstand and straight-arm holds
+  handstand:
+    description: "Balance upside down on the hands with straight arms, without support."
+    link: https://wger.de/en/exercise/1516/view/
+    say: {words: [handstands, freestanding handstand, handstand hold]}
+    fields: {duration: time}
+    trains: {primary: [front_shoulders, traps], secondary: [triceps, forearms, side_shoulders, abs]}
+  wall_handstand:
+    description: Handstand with the feet resting against a wall.
+    link: https://wger.de/en/exercise/711/view/
+    say: {words: [wall handstands, handstand against the wall]}
+    family: core/handstand
+    fields: {duration: time}
+    trains: {primary: [front_shoulders, traps], secondary: [triceps, side_shoulders, abs]}
+  handstand_walk:
+    description: Walk on the hands in a handstand.
+    say: {words: [handstand walking, walking on hands]}
+    family: core/handstand
+    fields: {distance: distance, duration: time}
+    trains: {primary: [front_shoulders, traps], secondary: [triceps, forearms, side_shoulders, abs]}
+  handstand_push_up:
+    description: "In a free handstand, lower the head to the floor and press back up."
+    say: {words: [handstand push-ups, HSPU, freestanding handstand push-up]}
+    fields: {reps: count, added_load: mass}
+    trains: {primary: [front_shoulders, triceps], secondary: [side_shoulders, traps, abs]}
+  wall_handstand_push_up:
+    description: Handstand push-up with the feet against a wall.
+    link: https://wger.de/en/exercise/282/view/
+    say: {words: [wall handstand push-ups, handstand push-up against the wall]}
+    family: core/handstand_push_up
+    fields: {reps: count, added_load: mass}
+    trains: {primary: [front_shoulders, triceps], secondary: [side_shoulders, traps]}
+  l_sit:
+    description: "Hold yourself up on straight arms, on the floor, bars or rings, with straight legs out in front."
+    link: https://wger.de/en/exercise/1852/view/
+    say: {words: [l-sits, l-sit hold]}
+    fields: {duration: time}
+    trains: {primary: [abs, hip_flexors], secondary: [triceps, quads, lats]}
+  front_lever:
+    description: "Hang from a bar or rings with straight arms and hold the body level, face up. Position is how far the legs are stretched out."
+    link: https://wger.de/en/exercise/1245/view/
+    say: {words: [front levers]}
+    fields: {position: {dimension: level, scale: core/lever}, duration: time}
+    trains: {primary: [lats, abs], secondary: [upper_back, rear_shoulders, forearms]}
+  back_lever:
+    description: "Hang from a bar or rings with straight arms and hold the body level, face down. Position is how far the legs are stretched out."
+    link: https://wger.de/en/exercise/1742/view/
+    say: {words: [back levers]}
+    fields: {position: {dimension: level, scale: core/lever}, duration: time}
+    trains: {primary: [chest, front_shoulders], secondary: [biceps, lats, lower_back]}
+  planche:
+    description: "Hold the body level above the floor on straight arms, face down, with only the hands touching. Position is how far the legs are stretched out."
+    say: {words: [planche hold]}
+    fields: {position: {dimension: level, scale: core/lever}, duration: time}
+    trains: {primary: [front_shoulders], secondary: [chest, biceps, abs, forearms]}
+  planche_lean:
+    description: From a push-up position with straight arms, lean the shoulders forward past the hands and hold.
+    link: https://wger.de/en/exercise/2532/view/
+    say: {words: [planche leans]}
+    fields: {duration: time}
+    trains: {primary: [front_shoulders], secondary: [chest, abs, forearms]}
 
   # Legs
   back_squat:
@@ -132,6 +297,13 @@ exercises:
     say: {words: [leg push]}
     fields: {reps: count, load: mass}
     trains: {primary: [quads, glutes], secondary: [adductors, hamstrings]}
+  toe_press:
+    description: "In a leg press machine, push the platform with the balls of the feet by stretching the ankles, with the knees nearly straight."
+    link: https://wger.de/en/exercise/1515/view/
+    say: {words: [toe presses, seated toe press, seated toe presses, leg press toe press, calf press]}
+    family: core/leg_press
+    fields: {reps: count, load: mass}
+    trains: {primary: [calves]}
   leg_extension:
     description: Seated in a machine, straighten the knees against a pad on the shins.
     link: https://wger.de/en/exercise/369/view/
@@ -166,6 +338,56 @@ exercises:
     say: {words: [calf raises]}
     fields: {reps: count, load: mass}
     trains: {primary: [calves]}
+  bodyweight_squat:
+    description: Squat down and stand up without a barbell. Load is the weight held or carried, without body weight.
+    link: https://wger.de/en/exercise/1312/view/
+    say: {words: [bodyweight squats, air squat, air squats]}
+    family: core/back_squat
+    fields: {reps: count, load: mass}
+    trains: {primary: [quads, glutes], secondary: [adductors, hamstrings]}
+  pistol_squat:
+    description: Squat down and stand up on one leg with the other held out in front. Load is the weight held or carried, without body weight.
+    link: https://wger.de/en/exercise/456/view/
+    say: {words: [pistol squats, pistol, pistols]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [quads, glutes], secondary: [adductors, hamstrings, hip_flexors]}
+  bulgarian_split_squat:
+    description: Squat on one leg with the back foot resting on a bench. Load is the weight held or carried, without body weight.
+    link: https://wger.de/en/exercise/988/view/
+    say: {words: [bulgarian split squats, bulgarian squat, bulgarians]}
+    family: core/lunge
+    fields: {reps: count, load: mass}
+    trains: {primary: [quads, glutes], secondary: [adductors, hamstrings]}
+  step_up:
+    description: Step up onto a box or bench and down again. Load is the weight held or carried, without body weight.
+    link: https://wger.de/en/exercise/981/view/
+    say: {words: [step-ups]}
+    fields: {reps: count, load: mass, box_height: {dimension: length, show_as: cm}}
+    trains: {primary: [quads, glutes], secondary: [hamstrings, calves]}
+  wall_sit:
+    description: Sit against a wall with the knees bent and no chair. Load is the weight held or carried, without body weight.
+    link: https://wger.de/en/exercise/1408/view/
+    say: {words: [wall sits]}
+    fields: {duration: time, load: mass}
+    trains: {primary: [quads], secondary: [glutes]}
+  glute_bridge:
+    description: "Lying on the back with the feet on the floor, lift the hips. Load is any weight on the hips."
+    link: https://wger.de/en/exercise/265/view/
+    say: {words: [glute bridges]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [glutes], secondary: [hamstrings]}
+  nordic_curl:
+    description: "Kneeling with the ankles held, lower the straight body forwards as slowly as you can, and return."
+    link: https://wger.de/en/exercise/910/view/
+    say: {words: [nordic curls, nordics, nordic hamstring curl]}
+    fields: {reps: count, added_load: mass}
+    trains: {primary: [hamstrings], secondary: [glutes, calves]}
+  box_jump:
+    description: Jump with both feet from the floor onto a box.
+    link: https://wger.de/en/exercise/1373/view/
+    say: {words: [box jumps]}
+    fields: {reps: count, box_height: {dimension: length, show_as: cm}}
+    trains: {primary: [quads, glutes], secondary: [calves, hamstrings]}
 
   # Whole body and warm-up
   stationary_bike:
@@ -173,6 +395,12 @@ exercises:
     say: {words: [bike, exercise bike, spinning bike]}
     fields: {duration: time, distance: distance, power: power, cadence: frequency}
     trains: {primary: [quads], secondary: [glutes, hamstrings, calves]}
+  burpee:
+    description: "From standing, drop to the floor into a push-up, get back up and jump."
+    link: https://wger.de/en/exercise/132/view/
+    say: {words: [burpees]}
+    fields: {reps: count, duration: time}
+    trains: {primary: [quads, chest], secondary: [triceps, glutes, abs, calves]}
 
   # Core
   plank:
@@ -192,3 +420,43 @@ exercises:
     say: {words: [leg raise]}
     fields: {reps: count, added_load: mass}
     trains: {primary: [abs, hip_flexors], secondary: [obliques, forearms]}
+  hollow_hold:
+    description: "Lying on the back with the lower back pressed down, hold straight arms, shoulders and legs just off the floor."
+    link: https://wger.de/en/exercise/297/view/
+    say: {words: [hollow body hold]}
+    fields: {duration: time, added_load: mass}
+    trains: {primary: [abs], secondary: [hip_flexors]}
+  toes_to_bar:
+    description: Hang from a bar and lift the feet until they touch it.
+    link: https://wger.de/en/exercise/1529/view/
+    family: core/hanging_leg_raise
+    fields: {reps: count}
+    trains: {primary: [abs, hip_flexors], secondary: [lats, forearms, obliques]}
+  hanging_knee_raise:
+    description: Hang from a bar and lift bent knees towards the chest.
+    say: {words: [hanging knee raises, knee raise, knee raises]}
+    family: core/hanging_leg_raise
+    fields: {reps: count, added_load: mass}
+    trains: {primary: [abs, hip_flexors], secondary: [forearms]}
+  sit_up:
+    description: "Lying on the back with bent knees, raise the upper body until sitting."
+    say: {words: [sit-ups]}
+    fields: {reps: count, added_load: mass}
+    trains: {primary: [abs], secondary: [hip_flexors]}
+  crunch:
+    description: "Lying on the back with bent knees, curl the shoulders off the floor while the lower back stays down."
+    say: {words: [crunches]}
+    fields: {reps: count, added_load: mass}
+    trains: {primary: [abs], secondary: [obliques]}
+  back_extension:
+    description: "With the hips on a support and the feet held, lower the upper body and raise it until the body is straight."
+    link: https://wger.de/en/exercise/301/view/
+    say: {words: [back extensions, hyperextension, hyperextensions]}
+    fields: {reps: count, added_load: mass}
+    trains: {primary: [lower_back], secondary: [glutes, hamstrings]}
+  superman:
+    description: "Lying face down, lift the arms and legs off the floor at the same time."
+    link: https://wger.de/en/exercise/636/view/
+    say: {words: [supermans]}
+    fields: {reps: count, duration: time}
+    trains: {primary: [lower_back], secondary: [glutes, rear_shoulders]}

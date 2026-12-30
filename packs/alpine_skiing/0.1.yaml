@@ -1,0 +1,55 @@
+pack: alpine_skiing
+version: "0.1"
+description: Skiing downhill, at a resort or off-piste, and ski touring. Distance and duration never include lifts or queues.
+scales:
+  piste:
+    levels: [green, blue, red, black]
+  piste_north_america:
+    levels: [green, blue, black, double black]
+exercises:
+  ski:
+    description: "Skiing downhill at a resort, in any style. One set per run, or one for the whole day."
+    say: {words: [skiing, alpine skiing, downhill skiing, piste skiing], in: [alpine skiing, downhill skiing, skiing]}
+    fields: {runs: count, distance: distance, duration: time, elevation_loss: elevation, top_speed: {dimension: speed, show_as: km/h}, slope: {dimension: level, scale: alpine_skiing/piste}}
+    trains: {primary: [quads, glutes], secondary: [adductors, hamstrings, calves, abs, lower_back]}
+  off_piste:
+    description: "Skiing downhill outside prepared slopes, often in deep snow."
+    say: {words: [off-piste skiing, powder skiing, freeride, freeriding], in: [alpine skiing, downhill skiing, skiing]}
+    family: alpine_skiing/ski
+    fields: {runs: count, distance: distance, duration: time, elevation_loss: elevation, top_speed: {dimension: speed, show_as: km/h}}
+    trains: {primary: [quads, glutes], secondary: [adductors, hamstrings, calves, abs, lower_back]}
+  moguls:
+    description: Skiing downhill through a field of bumps.
+    say: {words: [mogul, mogul skiing, bumps], in: [alpine skiing, downhill skiing, skiing]}
+    family: alpine_skiing/ski
+    fields: {runs: count, distance: distance, duration: time, elevation_loss: elevation, top_speed: {dimension: speed, show_as: km/h}}
+    trains: {primary: [quads, glutes], secondary: [adductors, hamstrings, calves, abs, lower_back]}
+  slalom:
+    description: "Skiing through closely spaced gates with quick, short turns. Duration is time on the course."
+    say: {words: [slalom skiing], in: [alpine skiing, downhill skiing, skiing]}
+    family: alpine_skiing/ski
+    fields: {runs: count, duration: time, gates: count, elevation_loss: elevation, top_speed: {dimension: speed, show_as: km/h}}
+    trains: {primary: [quads, glutes], secondary: [adductors, hamstrings, calves, abs, lower_back]}
+  giant_slalom:
+    description: "Skiing through widely spaced gates with longer turns. Duration is time on the course."
+    say: {words: [GS], in: [alpine skiing, downhill skiing, skiing]}
+    family: alpine_skiing/ski
+    fields: {runs: count, duration: time, gates: count, elevation_loss: elevation, top_speed: {dimension: speed, show_as: km/h}}
+    trains: {primary: [quads, glutes], secondary: [adductors, hamstrings, calves, abs, lower_back]}
+  super_g:
+    description: "Racing at high speed through gates set further apart than in giant slalom. Duration is time on the course."
+    say: {words: [super giant slalom], in: [alpine skiing, downhill skiing, skiing]}
+    family: alpine_skiing/ski
+    fields: {runs: count, duration: time, gates: count, elevation_loss: elevation, top_speed: {dimension: speed, show_as: km/h}}
+    trains: {primary: [quads, glutes], secondary: [adductors, hamstrings, calves, abs, lower_back]}
+  downhill:
+    description: "Racing down a long course at the highest speeds, with few gates. Duration is time on the course."
+    say: {words: [downhill race], in: [alpine skiing, downhill skiing, skiing]}
+    family: alpine_skiing/ski
+    fields: {runs: count, duration: time, gates: count, elevation_loss: elevation, top_speed: {dimension: speed, show_as: km/h}}
+    trains: {primary: [quads, glutes], secondary: [adductors, hamstrings, calves, abs, lower_back]}
+  ski_touring:
+    description: "Climbing on skis with skins under them, and skiing back down. One set for the whole trip, or one for each climb."
+    say: {words: [ski tour, touring, skinning, randonnée], in: [ski touring, alpine skiing, skiing]}
+    fields: {distance: distance, duration: time, elevation_gain: elevation, elevation_loss: elevation}
+    trains: {primary: [quads, glutes, hip_flexors], secondary: [hamstrings, calves, adductors, abs]}

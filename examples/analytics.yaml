@@ -8,6 +8,13 @@ bodyweight:
   core/chin_up: 1.0
   core/dip: 1.0
   core/push_up: 0.65
+  core/muscle_up: 1.0
+  core/ring_pull_up: 1.0
+  core/ring_muscle_up: 1.0
+  core/ring_dip: 1.0
+  core/ring_push_up: 0.65
+  core/handstand_push_up: 1.0
+  core/wall_handstand_push_up: 1.0
   climbing/finger_pull_up: 1.0
   climbing/finger_hang: 1.0
 metrics:

@@ -49,7 +49,7 @@ Defined by the spec, not by packs, so sports stay comparable.
 |---|---|---|---|
 | `time` | seconds, how long something lasts | yes | min, h |
 | `distance` | metres moved | yes | km, mi, yd, ft |
-| `elevation` | metres climbed vertically | yes | ft |
+| `elevation` | metres moved vertically, up or down | yes | ft |
 | `length` | metres, size of something (edge depth, box height) | no | cm, mm, in, ft |
 | `mass` | kilograms | no | g, lb, st |
 | `power` | watts | no | kW |
@@ -207,6 +207,7 @@ Any name is allowed except `side`, `rest` and `end`, which are [reserved for set
 | `duration` | `time` | How long it took |
 | `distance` | `distance` | How far |
 | `elevation_gain` | `elevation` | Metres climbed |
+| `elevation_loss` | `elevation` | Metres descended, as a positive number |
 | `cadence` | `frequency` | Steps, strokes or turns per minute |
 | `attempts` | `count` | Tries, including the last |
 
