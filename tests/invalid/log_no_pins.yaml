@@ -1,5 +1,5 @@
 # expect: structure
-# says: 'packs' is a dependency of 'entries'
+# says: 'packs' is a dependency of 'sessions'
 version: "0.1"
 sessions:
   - id: a

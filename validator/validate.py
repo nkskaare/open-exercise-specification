@@ -126,7 +126,7 @@ def kind_of(data):
     """Which part a file is, judged by its top-level keys."""
     if isinstance(data, dict):
         for kind, keys in (("pack", {"pack"}),
-                           ("log", {"sessions", "measurements"}),
+                           ("log", {"sessions", "measurements", "packs"}),
                            ("analytics", {"points", "metrics", "same_exercise"})):
             if keys & data.keys():
                 return kind
@@ -354,24 +354,22 @@ def check_log(log, packs):
         if found:
             problems.append(Problem(found[0], where, found[1]))
 
-    def read_pins(session, where):
-        pins = {}
-        for pin in session.get("packs", []):
-            name, version = pin.split("@")
-            if name in pins:
-                report(f"{where}.packs", ("duplicate_pin", f"{name} is pinned twice"))
-                continue
-            pins[name] = version
-            if version not in packs.by_name.get(name, {}):
-                report(f"{where}.packs", ("unknown_pack", f"{pin} is not available"))
-        return pins
+    pins = {}
+    for pin in log.get("packs", []):
+        name, version = pin.split("@")
+        if name in pins:
+            report("packs", ("duplicate_pin", f"{name} is pinned twice"))
+            continue
+        pins[name] = version
+        if version not in packs.by_name.get(name, {}):
+            report("packs", ("unknown_pack", f"{pin} is not available"))
 
-    def lookup(section, full_id, where, pins):
+    def lookup(section, full_id, where):
         """Find a pinned definition, or report why there is none."""
         name = full_id.split("/")[0]
         what = section[:-1]
         if name not in pins:
-            report(where, ("unpinned_pack", f"{full_id} is used, but {name} is not listed in the session's packs"))
+            report(where, ("unpinned_pack", f"{full_id} is used, but {name} is not listed in the log's packs"))
         elif pins[name] in packs.by_name.get(name, {}):  # otherwise reported above
             found = packs.find(section, full_id, pins)
             if found:
@@ -379,7 +377,7 @@ def check_log(log, packs):
             report(where, (f"unknown_{what}", f"unknown {what} {full_id}"))
         return None
 
-    def check_value(value, spec, where, pins):
+    def check_value(value, spec, where):
         dimension = dimension_of(spec)
         if dimension == "label":
             if not isinstance(value, str):
@@ -394,18 +392,18 @@ def check_log(log, packs):
             if not isinstance(level, str):
                 report(where, ("type", f"a level must be quoted text, not {level!r}"))
                 return
-            scale = lookup("scales", scale_id, where, pins)
+            scale = lookup("scales", scale_id, where)
             if scale and level not in scale["levels"]:
                 report(where, ("unknown_level", f"{level!r} is not a level of {scale_id}"))
         else:
             report(where, check_number(value, dimension))
 
-    def check_entry(entry, where, pins):
+    def check_entry(entry, where):
         if "group" in entry:
             for i, inner in enumerate(entry["group"]):
-                check_entry(inner, f"{where}.group.{i}", pins)
+                check_entry(inner, f"{where}.group.{i}")
             return
-        exercise = lookup("exercises", entry["exercise"], f"{where}.exercise", pins)
+        exercise = lookup("exercises", entry["exercise"], f"{where}.exercise")
         if exercise is None:
             return
         for i, performed in enumerate(entry["sets"]):
@@ -416,7 +414,7 @@ def check_log(log, packs):
                 if field not in exercise["fields"]:
                     report(at, ("unknown_field", f"{entry['exercise']} has no field {field!r}"))
                 else:
-                    check_value(value, exercise["fields"][field], at, pins)
+                    check_value(value, exercise["fields"][field], at)
 
     for i, m in enumerate(log.get("measurements", [])):
         report(f"measurements.{i}.at", check_time(m["at"]))
@@ -429,9 +427,8 @@ def check_log(log, packs):
             report(f"{where}.id", ("duplicate_session", f"{session['id']!r} is used by an earlier session"))
         ids.add(session["id"])
         report(f"{where}.start", check_time(session["start"]))
-        pins = read_pins(session, where)
         for j, entry in enumerate(session.get("entries", [])):
-            check_entry(entry, f"{where}.entries.{j}", pins)
+            check_entry(entry, f"{where}.entries.{j}")
     return problems
 
 

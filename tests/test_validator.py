@@ -45,15 +45,14 @@ def test_only_signed_dimensions_may_be_negative(dimension):
     assert (v.check_number(-1, dimension) is None) == (dimension in signed)
 
 
-def test_each_session_keeps_its_own_version():
+def test_each_log_keeps_its_own_version():
     old = 'pack: x\nversion: "0.9"\nexercises: {a: {fields: {reps: count}}}'
     new = 'pack: x\nversion: "0.10"\nexercises: {a: {fields: {reps: count, laps: count}}}'
-    session = ('  - id: "%s"\n    start: "2026-12-30T18:00:00Z"\n    packs: [x@%s]\n'
-               "    entries: [{exercise: x/a, sets: [{laps: 1}]}]\n")
-    log = 'version: "0.1"\nsessions:\n' + session % (1, "0.9") + session % (2, "0.10")
-    results = v.validate({"log": log}, {"old": old, "new": new})
-    assert list(results) == ["log"]
-    assert [(p.code, p.where) for p in results["log"]] == [("unknown_field", "sessions.0.entries.0.sets.0.laps")]
+    log = ('version: "0.1"\npacks: [x@%s]\nsessions:\n  - id: a\n    start: "2026-12-30T18:00:00Z"\n'
+           "    entries: [{exercise: x/a, sets: [{laps: 1}]}]\n")
+    results = v.validate({"old log": log % "0.9", "new log": log % "0.10"}, {"old": old, "new": new})
+    assert [p.code for p in results.pop("old log")] == ["unknown_field"]
+    assert results == {"new log": []}
 
 
 BEFORE = """

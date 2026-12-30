@@ -129,7 +129,7 @@ The complete packs are in [`packs/`](packs), one file per version. Each pack has
 
 ### Versions are add-only
 
-A published version never changes. Any change is a new version in a new file, and the old file stays, because old sessions point to it.
+A published version never changes. Any change is a new version in a new file, and the old file stays, because old logs point to it.
 
 A new version keeps everything the one before it defined. A changed meaning gets a new ID.
 
@@ -207,12 +207,12 @@ scales:
 
 ```yaml
 version: "0.1"
+packs: [my@0.1, climbing@0.1, core@0.1]
 measurements:
   - {at: "2026-12-30T06:30:00+01:00", dimension: heart_rate_variability, value: 62, source: watch}
 sessions:
   - id: "2026-12-29-climb"
     start: "2026-12-29T17:30:00+01:00"
-    packs: [my@0.1, climbing@0.1, core@0.1]
     sport: climbing
     place: my gym
     body_mass: 75
@@ -233,12 +233,16 @@ sessions:
 
 See [`examples/log.yaml`](examples/log.yaml) for a longer one.
 
-**Session.** `id` (unique in the log) and `start` are required, and `packs` too when there are `entries`. `sport`, `place`, `duration`, `body_mass` (kg), `effort` (1 to 10), `sensors` and `entries` are optional. `body_mass` is per session because bodyweight volume needs it.
+**Packs.** `packs` pins the packs the log uses, as `pack@version`. It is required when there are `sessions`, which are always read with those versions. Entries store full IDs. The order matters when [resolving a spoken name](#resolving-a-spoken-name).
+
+Once a log has sessions, the versions it pins never change. To use a new version of a pack, start a new log. Packs may be added to a log, since that changes nothing already in it.
+
+**Several logs.** A person may have any number of logs, and they may overlap in time. Together they are one history: measurements in one log also match sessions in another.
+
+**Session.** `id` (unique in the log) and `start` are required. `sport`, `place`, `duration`, `body_mass` (kg), `effort` (1 to 10), `sensors` and `entries` are optional. `body_mass` is per session because bodyweight volume needs it.
 
 - **Provisional:** `start` may be only a date, `"2026-12-30"`, when the time is not known. Never make up a time. Measurements then match the session by day, and sessions on the same day are in the order they are listed.
 - **Provisional:** `duration` is the whole session in seconds, breaks included. It is separate from the `duration` of a set, and the two are never added together.
-
-**Packs.** Each session pins the packs it was logged with, as `pack@version`. It is always read with those versions, so installing or upgrading a pack never changes an old session. Entries store full IDs. The order matters when [resolving a spoken name](#resolving-a-spoken-name).
 
 **Entry.** Either an `exercise` with at least one set and optional `heard` and `tags`, or a `group` of entries. Groups hold supersets and circuits and can nest. Warm-up is a tag, not an exercise.
 
@@ -260,12 +264,12 @@ Except for a `start` with only a date, timestamps are ISO 8601 with a UTC offset
 
 Case, hyphens and underscores do not matter when comparing names.
 
-1. Go through the session's `packs` in order. The first pack with a match wins.
+1. Go through the log's `packs` in order. The first pack with a match wins.
 2. An exercise matches if the words equal its ID or one of `say.words`, and `say.in` includes the session's sport or is left out.
 3. If two exercises in that pack match, the one that names the sport wins.
 4. If no pack has a match, ask, and remember the answer.
 
-So list packs from most to least personal: `my` first, then the sport, then `core`. With both `european_football` and `american_football` installed, the first one listed decides what a "game" of football is.
+So list packs from most to least personal: `my` first, then the sports, then `core`. With both `european_football` and `american_football` installed, the first one listed decides what a "game" of football is.
 
 `place` helps choose between scales, such as "blue" at different gyms.
 
@@ -305,9 +309,9 @@ JSON Schemas in [`schemas/`](schemas) cover the structure. References between pa
 - A field called `side`
 - Within one pack, a spoken name that means two things in the same sport. A name that applies in a stated sport and one that applies anywhere do not clash, because the first wins
 - A `roughly` range that runs backwards or maps a scale to itself
-- A session that uses a pack it does not pin, pins one twice, or pins a version that is not available
+- A log that uses a pack it does not pin, pins one twice, or pins a version that is not available
 - A pack version that is not add-only compared with the version before it, when both are available
-- Two sessions with the same `id`
+- Two sessions in a log with the same `id`
 
 ## Open questions
 

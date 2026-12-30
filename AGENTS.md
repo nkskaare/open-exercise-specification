@@ -20,7 +20,7 @@ Run the tests before every commit.
 
 ## Rules that are easy to break
 
-- **Never edit a published pack version.** `packs/<name>/<version>.yaml` is what old sessions point to. Copy it to a new version and change that. During draft 0.1 nothing is published yet, so the `0.1` files may still be edited.
+- **Never edit a published pack version.** `packs/<name>/<version>.yaml` is what old logs point to. Copy it to a new version and change that. During draft 0.1 nothing is published yet, so the `0.1` files may still be edited.
 - **New versions are add-only.** `SPEC.md` lists what may change. A changed meaning gets a new ID.
 - **No inheritance.** Write each exercise out in full, even when it repeats another. `family` is only a link.
 - **No sports in the spec, schemas or validator.** Anything about a particular sport belongs in a pack.

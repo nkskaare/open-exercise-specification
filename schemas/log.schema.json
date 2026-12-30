@@ -7,6 +7,14 @@
       "const": "0.1",
       "description": "Version of the specification this file follows."
     },
+    "packs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "common.schema.json#/$defs/pin"
+      },
+      "description": "Pinned packs. When a spoken name fits several, the first one listed wins."
+    },
     "measurements": {
       "type": "array",
       "items": {
@@ -44,6 +52,11 @@
     "version"
   ],
   "additionalProperties": false,
+  "dependentRequired": {
+    "sessions": [
+      "packs"
+    ]
+  },
   "$defs": {
     "session": {
       "type": "object",
@@ -58,14 +71,6 @@
           "type": "number",
           "minimum": 0,
           "description": "Seconds from start to finish, breaks included."
-        },
-        "packs": {
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "$ref": "common.schema.json#/$defs/pin"
-          },
-          "description": "Pinned packs. When a spoken name fits several, the first one listed wins."
         },
         "sport": {
           "$ref": "common.schema.json#/$defs/text"
@@ -113,12 +118,7 @@
         "id",
         "start"
       ],
-      "additionalProperties": false,
-      "dependentRequired": {
-        "entries": [
-          "packs"
-        ]
-      }
+      "additionalProperties": false
     },
     "entry": {
       "if": {

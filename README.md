@@ -12,10 +12,10 @@ Training apps tend to be too narrow, or too fiddly to log in. This format is mea
 
 ```yaml
 version: "0.1"
+packs: [core@0.1]
 sessions:
   - id: "2026-12-28-strength"
     start: "2026-12-28T17:00:00+01:00"
-    packs: [core@0.1]
     sport: strength
     entries:
       - exercise: core/leg_extension
@@ -34,7 +34,7 @@ An AI can turn speech into this. Checking it takes no AI: a validator either acc
 | **Analytics** | What you make of it: weights, points, merged duplicates | [`examples/analytics.yaml`](examples/analytics.yaml) |
 
 - **Any sport.** The format knows no sports. It fixes only what can be measured (`mass`, `duration`, `heart_rate` and so on) and which body parts can be trained. Packs define the rest.
-- **Your history stays put.** Each session names the pack versions it was logged with, and a published version never changes.
+- **Your history stays put.** Each log names the pack versions it uses, and a published version never changes. To upgrade a pack, start a new log.
 - **Your own definitions.** Put them in a pack called `my`, such as your gym's colours: [`examples/my.yaml`](examples/my.yaml).
 
 ## Define an exercise
@@ -68,9 +68,9 @@ The packs in this repo are always available. List your own pack among the files,
 
 ## For AI: turning speech into a log
 
-Read [`SPEC.md`](SPEC.md) and the packs the session uses. Then:
+Read [`SPEC.md`](SPEC.md) and the packs the log uses. Then:
 
-1. Find each exercise by its ID or `say.words`, going through the session's `packs` in order. The first pack with a match wins.
+1. Find each exercise by its ID or `say.words`, going through the log's `packs` in order. The first pack with a match wins.
 2. Write its full ID, such as `core/pull_up`. Never invent an exercise, field, level or label value. If nothing matches, ask.
 3. Convert every number to the stored unit: kilograms, metres, seconds. A 20 mm edge is `0.02`, and 27:30 is `1650`.
 4. Keep the original words in `heard`.
@@ -78,7 +78,7 @@ Read [`SPEC.md`](SPEC.md) and the packs the session uses. Then:
 6. Quote `version`, timestamps and levels such as `"5"`.
 7. Run the validator, and fix what it reports.
 
-To read a log, look up each exercise in the pack version its session names. Values are always in the stored unit. Check [which dimensions add up](SPEC.md#dimensions) before summing.
+To read a log, look up each exercise in the pack version its log names. Values are always in the stored unit. Check [which dimensions add up](SPEC.md#dimensions) before summing.
 
 ## What is in this repo
 
