@@ -86,7 +86,7 @@ To read a log, look up each exercise in the pack version its log names. Values a
 |---|---|
 | [`SPEC.md`](SPEC.md) | The full specification, with open questions |
 | [`schemas/`](schemas) | JSON Schemas, and the fixed vocabulary with unit conversions |
-| [`packs/`](packs) | Core strength exercises, climbing, running, cross-country skiing, European football |
+| [`packs/`](packs) | Core strength exercises, climbing, running, cross-country skiing, football |
 | [`examples/`](examples) | A log, a user's own pack, and analytics |
 | [`validator/`](validator) | The validator |
 | [`tests/`](tests) | Tests, with a failing file for each kind of mistake |

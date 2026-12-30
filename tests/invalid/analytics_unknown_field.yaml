@@ -3,5 +3,5 @@
 version: "0.1"
 metrics:
   impact:
-    exercise: european_football/match
+    exercise: football/match
     weights: {saves: 1}

@@ -1,5 +1,6 @@
-pack: european_football
+pack: football
 version: "0.1"
+description: Association football, also called soccer.
 exercises:
   match:
     description: A match, competitive or friendly. Duration is time on the pitch.

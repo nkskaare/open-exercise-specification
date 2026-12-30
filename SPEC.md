@@ -269,7 +269,7 @@ Case, hyphens and underscores do not matter when comparing names.
 3. If two exercises in that pack match, the one that names the sport wins.
 4. If no pack has a match, ask, and remember the answer.
 
-So list packs from most to least personal: `my` first, then the sports, then `core`. With both `european_football` and `american_football` installed, the first one listed decides what a "game" of football is.
+So list packs from most to least personal: `my` first, then the sports, then `core`. With both `football` and `american_football` installed, the first one listed decides what a "game" of football is.
 
 `place` helps choose between scales, such as "blue" at different gyms.
 
@@ -281,7 +281,7 @@ points:
   climbing/french_boulder: {"5": 1, "6A": 3, "6B": 5}
 metrics:
   football_impact:
-    exercise: european_football/match
+    exercise: football/match
     weights: {goals: 3, assists: 2}
     better: higher
 same_exercise:

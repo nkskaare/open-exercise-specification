@@ -4,7 +4,7 @@ points:
   climbing/french_boulder: {"5": 1, "6A": 3, "6B": 5}
 metrics:
   football_impact:
-    exercise: european_football/match
+    exercise: football/match
     weights: {goals: 3, assists: 2}
     better: higher
 same_exercise:
