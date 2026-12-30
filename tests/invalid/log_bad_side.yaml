@@ -1,10 +1,10 @@
 # expect: structure
 # says: 'middle' is not one of
 version: "0.1"
-packs: {core: "0.1", climbing: "0.1", my: "0.1"}
 sessions:
   - id: a
     start: "2026-12-29T17:30:00+01:00"
+    packs: [core@0.1, climbing@0.1, my@0.1]
     entries:
       - exercise: core/one_arm_row
         sets: [{reps: 5, side: middle}]

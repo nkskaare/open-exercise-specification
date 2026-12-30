@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "validator"))
 import validate as v  # noqa: E402
 
-PACKS = {p.name: p.read_text(encoding="utf-8") for p in [*(ROOT / "packs").glob("*.yaml"), ROOT / "examples" / "my.yaml"]}
+PACKS = {str(p): p.read_text(encoding="utf-8") for p in [*(ROOT / "packs").rglob("*.yaml"), ROOT / "examples" / "my.yaml"]}
 VALID = [*(ROOT / "tests" / "valid").glob("*.yaml"), ROOT / "examples" / "log.yaml", ROOT / "examples" / "analytics.yaml"]
 INVALID = sorted((ROOT / "tests" / "invalid").glob("*.yaml"))
 
@@ -45,15 +45,55 @@ def test_only_signed_dimensions_may_be_negative(dimension):
     assert (v.check_number(-1, dimension) is None) == (dimension in signed)
 
 
-def test_two_versions_of_a_pack():
-    """A log is read with the version it pins, whatever else is installed."""
-    old = 'pack: x\nversion: "0.1"\nexercises: {a: {fields: {reps: count}}}'
-    new = 'pack: x\nversion: "0.2"\nexercises: {a: {fields: {laps: count}}}'
-    log = ('version: "0.1"\npacks: {x: "%s"}\nsessions:\n  - id: a\n    start: "2026-12-30T18:00:00Z"\n'
-           "    entries: [{exercise: x/a, sets: [{reps: 1}]}]")
-    packs = {"old": old, "new": new}
-    assert v.validate({"log": log % "0.1"}, packs) == {"log": []}
-    assert [p.code for p in v.validate({"log": log % "0.2"}, packs)["log"]] == ["unknown_field"]
+def test_each_session_keeps_its_own_version():
+    old = 'pack: x\nversion: "0.9"\nexercises: {a: {fields: {reps: count}}}'
+    new = 'pack: x\nversion: "0.10"\nexercises: {a: {fields: {reps: count, laps: count}}}'
+    session = ('  - id: "%s"\n    start: "2026-12-30T18:00:00Z"\n    packs: [x@%s]\n'
+               "    entries: [{exercise: x/a, sets: [{laps: 1}]}]\n")
+    log = 'version: "0.1"\nsessions:\n' + session % (1, "0.9") + session % (2, "0.10")
+    results = v.validate({"log": log}, {"old": old, "new": new})
+    assert list(results) == ["log"]
+    assert [(p.code, p.where) for p in results["log"]] == [("unknown_field", "sessions.0.entries.0.sets.0.laps")]
+
+
+BEFORE = """
+pack: x
+version: "0.9"
+scales:
+  s: {levels: [low, high], roughly: {scale: climbing/french_boulder, map: {low: ["4", "5"]}}}
+exercises:
+  base: {fields: {reps: count}}
+  a:
+    family: x/base
+    fields: {reps: count, s: {dimension: level, scale: x/s}, r: {dimension: label, values: [won, lost]}}
+    trains: {primary: [quads], secondary: [calves]}
+"""
+
+
+@pytest.mark.parametrize("old, new, where", [
+    # Additions, and changes to what does not affect meaning.
+    ("[low, high]", "[lowest, low, middle, high]", None),
+    ('{low: ["4", "5"]}', '{low: ["4", "5"], high: ["6A", "7A"]}', None),
+    ("[won, lost]", "[drawn, lost, won]", None),
+    ("{fields: {reps: count}}", "{say: {words: [b]}, fields: {reps: {dimension: count}, laps: count}, trains: {primary: [abs]}}", None),
+    # Everything else needs a new ID.
+    ("[low, high]", "[high, low]", "scales.s.levels"),
+    ('["4", "5"]', '["4", "6A"]', "scales.s.roughly"),
+    (', roughly: {scale: climbing/french_boulder, map: {low: ["4", "5"]}}', "", "scales.s.roughly"),
+    ("[won, lost]", "[won]", "exercises.a.fields.r"),
+    ("{reps: count, s:", "{reps: duration, s:", "exercises.a.fields.reps"),
+    ("{reps: count, s:", "{s:", "exercises.a.fields.reps"),
+    ("scale: x/s", "scale: climbing/french_route", "exercises.a.fields.s"),
+    ("    family: x/base\n", "", "exercises.a.family"),
+    ("[calves]", "[abs]", "exercises.a.trains"),
+    ("  a:\n", "  b:\n", "exercises.a"),
+])
+def test_packs_are_add_only(old, new, where):
+    assert old in BEFORE
+    after = BEFORE.replace(old, new, 1).replace('"0.9"', '"0.10"')
+    results = v.validate({"before": BEFORE, "after": after}, PACKS)
+    assert results["before"] == []
+    assert [(p.code, p.where) for p in results["after"]] == ([("not_add_only", where)] if where else [])
 
 
 def test_same_pack_twice():

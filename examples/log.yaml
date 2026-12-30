@@ -1,11 +1,11 @@
 version: "0.1"
-packs: {core: "0.1", running: "0.1", climbing: "0.1", european_football: "0.1", my: "0.1"}
 measurements:
   - {at: "2026-12-30T06:30:00+01:00", dimension: heart_rate_variability, value: 62, source: watch}
   - {at: "2026-12-30T07:29:00+01:00", dimension: lactate, value: 4.2, source: finger prick}
 sessions:
   - id: "2026-12-28-strength"
     start: "2026-12-28T17:00:00+01:00"
+    packs: [my@0.1, climbing@0.1, running@0.1, european_football@0.1, core@0.1]
     sport: strength
     entries:
       - exercise: core/leg_extension
@@ -19,6 +19,7 @@ sessions:
         sets: [{reps: 10, load: 12, side: both}]
   - id: "2026-12-29-climb"
     start: "2026-12-29T17:30:00+01:00"
+    packs: [my@0.1, climbing@0.1, running@0.1, european_football@0.1, core@0.1]
     sport: climbing
     place: my gym
     body_mass: 75
@@ -40,6 +41,7 @@ sessions:
             sets: [{reps: 8, added_load: 0}]
   - id: "2026-12-30-run"
     start: "2026-12-30T07:00:00+01:00"
+    packs: [my@0.1, climbing@0.1, running@0.1, european_football@0.1, core@0.1]
     sport: running
     entries:
       - exercise: running/run
@@ -48,6 +50,7 @@ sessions:
         sets: [{reps: 10, load: 20, side: left}, {reps: 8, load: 20, side: right}]
   - id: "2026-12-30-match"
     start: "2026-12-30T18:00:00+01:00"
+    packs: [my@0.1, climbing@0.1, running@0.1, european_football@0.1, core@0.1]
     sport: football
     entries:
       - exercise: european_football/match

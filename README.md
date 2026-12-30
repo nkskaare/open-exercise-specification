@@ -1,23 +1,58 @@
 # Open Exercise Specification
 
-An open, YAML-based format for defining and logging any kind of training: climbing, football, strength, or a sport someone made up. Draft 0.1.
+An open format for defining and logging any kind of training: climbing, football, strength, or a sport you made up. Plain YAML files that people, programs and AI can all read.
+
+Status: draft 0.1. The name and details may still change.
+
+## Why
+
+Training apps tend to be too narrow, or too fiddly to log in. This format is meant for saying what you did and having it stored precisely:
+
+> "Leg extensions, 35 kilos, 10 reps, 2 sets"
 
 ```yaml
-- exercise: core/leg_extension
-  heard: "leg extensions, 35 kilos, 10 reps, 2 sets"
-  sets: [{reps: 10, load: 35}, {reps: 10, load: 35}]
+version: "0.1"
+sessions:
+  - id: "2026-12-28-strength"
+    start: "2026-12-28T17:00:00+01:00"
+    packs: [core@0.1]
+    sport: strength
+    entries:
+      - exercise: core/leg_extension
+        heard: "leg extensions, 35 kilos, 10 reps, 2 sets"
+        sets: [{reps: 10, load: 35}, {reps: 10, load: 35}]
 ```
 
-| | |
-|---|---|
-| [`SPEC.md`](SPEC.md) | The specification, with open questions at the end |
-| [`schemas/`](schemas) | JSON Schemas, and the fixed vocabulary with unit conversions |
-| [`packs/`](packs) | Core strength exercises, climbing, running, European football |
-| [`examples/`](examples) | A log, a user's own pack, and analytics |
-| [`validator/`](validator) | Checks files against the specification |
-| [`tests/`](tests) | Valid files, and one failing file for each kind of mistake |
+An AI can turn speech into this. Checking it takes no AI: a validator either accepts the file or says what is wrong.
 
-## Validate your files
+## How it fits together
+
+| Part | Holds | Example |
+|---|---|---|
+| **Pack** | Definitions of exercises and scales | [`packs/climbing/0.1.yaml`](packs/climbing/0.1.yaml) |
+| **Log** | What you did. Facts only | [`examples/log.yaml`](examples/log.yaml) |
+| **Analytics** | What you make of it: weights, points, merged duplicates | [`examples/analytics.yaml`](examples/analytics.yaml) |
+
+- **Any sport.** The format knows no sports. It fixes only what can be measured (`mass`, `duration`, `heart_rate` and so on) and which body parts can be trained. Packs define the rest.
+- **Your history stays put.** Each session names the pack versions it was logged with, and a published version never changes.
+- **Your own definitions.** Put them in a pack called `my`, such as your gym's colours: [`examples/my.yaml`](examples/my.yaml).
+
+## Define an exercise
+
+```yaml
+pack: my
+version: "0.1"
+exercises:
+  box_jump:
+    description: Jump with both feet onto a box.
+    say: {words: [box jumps]}
+    fields: {reps: count, box_height: {dimension: length, show_as: cm}}
+    trains: {primary: [quads, glutes], secondary: [calves]}
+```
+
+Only `fields` is required. It says what can be measured, and in which dimension.
+
+## Check your files
 
 Needs Python 3.11 or later.
 
@@ -29,14 +64,34 @@ pip install -r validator/requirements.txt
 python validator/validate.py examples/*.yaml
 ```
 
-The packs in `packs/` are always available. List your own pack among the files, or use `--packs` to look elsewhere.
+The packs in this repo are always available. List your own pack among the files, or use `--packs` to look elsewhere.
 
-## Run the tests
+## For AI: turning speech into a log
 
-```bash
-pip install pytest
-```
+Read [`SPEC.md`](SPEC.md) and the packs the session uses. Then:
 
-```bash
-python -m pytest
-```
+1. Find each exercise by its ID or `say.words`, going through the session's `packs` in order. The first pack with a match wins.
+2. Write its full ID, such as `core/pull_up`. Never invent an exercise, field, level or label value. If nothing matches, ask.
+3. Convert every number to the stored unit: kilograms, metres, seconds. A 20 mm edge is `0.02`, and 27:30 is `1650`.
+4. Keep the original words in `heard`.
+5. Leave out what was not said. Every field in a set is optional, so do not guess.
+6. Quote `version`, timestamps and levels such as `"5"`.
+7. Run the validator, and fix what it reports.
+
+To read a log, look up each exercise in the pack version its session names. Values are always in the stored unit. Check [which dimensions add up](SPEC.md#dimensions) before summing.
+
+## What is in this repo
+
+| | |
+|---|---|
+| [`SPEC.md`](SPEC.md) | The full specification, with open questions |
+| [`schemas/`](schemas) | JSON Schemas, and the fixed vocabulary with unit conversions |
+| [`packs/`](packs) | Core strength exercises, climbing, running, European football |
+| [`examples/`](examples) | A log, a user's own pack, and analytics |
+| [`validator/`](validator) | The validator |
+| [`tests/`](tests) | Tests, with a failing file for each kind of mistake |
+| [`AGENTS.md`](AGENTS.md) | Instructions for AI agents, and other contributors, changing this repo |
+
+## Licence
+
+[MIT](LICENSE)

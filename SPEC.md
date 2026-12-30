@@ -20,7 +20,7 @@ Parts marked **Provisional** are implemented as described but not yet confirmed.
 | Part | Holds | Recognised by the key |
 |---|---|---|
 | Pack | Exercises and scales | `pack` |
-| Log | Sessions and measurements: what was done | `sessions`, `measurements` or `packs` |
+| Log | Sessions and measurements: what was done | `sessions` or `measurements` |
 | Analytics | Weights, formulas, points, merged duplicates | `points`, `metrics` or `same_exercise` |
 
 In a pack, `version` is the pack's own version. In a log or analytics file, it is the version of this specification.
@@ -31,7 +31,7 @@ IDs of packs, exercises, scales, fields and metrics use lowercase letters, digit
 
 Files must mean the same to every YAML parser, so:
 
-- Quote versions (`0.10` becomes `0.1`), grades and other levels (`5` becomes a number), and timestamps.
+- Quote `version` (`0.10` becomes `0.1`), grades and other levels (`5` becomes a number), and timestamps.
 - Quote words that some parsers read as true or false: `yes`, `no`, `on`, `off`, `y`, `n`.
 - Write numbers as plain decimals. `27:30`, `1e3`, `010` and `1_000` are rejected. Some parsers silently read `27:30` as 1650.
 - A key may appear only once in a mapping.
@@ -125,7 +125,25 @@ exercises:
 
 A pack has `pack` (its ID), `version`, and optionally `description`, `scales` and `exercises`. The user's own pack is called `my`.
 
-The complete packs are in [`packs/`](packs). Each has its own version number: adding an exercise never needs a new spec version.
+The complete packs are in [`packs/`](packs), one file per version. Each pack has its own version number: adding an exercise never needs a new spec version.
+
+### Versions are add-only
+
+A published version never changes. Any change is a new version in a new file, and the old file stays, because old sessions point to it.
+
+A new version keeps everything the one before it defined. A changed meaning gets a new ID.
+
+| May change | Must stay |
+|---|---|
+| New exercises, scales and fields | Every existing exercise, scale and field |
+| New levels, anywhere on a scale | Existing levels and their order |
+| New `values` on a label | Existing `values` |
+| `roughly` or `trains` where there was none, and new levels in `roughly` | Existing `roughly` ranges and `trains` |
+| `description`, `say` and `show_as` | A field's dimension and default scale, and `family` |
+
+`description` may be made clearer, but must not come to mean something else. No program can check that.
+
+Versions are compared number by number, so `0.10` comes after `0.9`.
 
 ### Exercises
 
@@ -189,12 +207,12 @@ scales:
 
 ```yaml
 version: "0.1"
-packs: {core: "0.1", climbing: "0.1", my: "0.1"}
 measurements:
   - {at: "2026-12-30T06:30:00+01:00", dimension: heart_rate_variability, value: 62, source: watch}
 sessions:
   - id: "2026-12-29-climb"
     start: "2026-12-29T17:30:00+01:00"
+    packs: [my@0.1, climbing@0.1, core@0.1]
     sport: climbing
     place: my gym
     body_mass: 75
@@ -215,9 +233,9 @@ sessions:
 
 See [`examples/log.yaml`](examples/log.yaml) for a longer one.
 
-**File.** `packs` pins the version of every pack the log uses, and is required when there are `sessions`. Entries store full IDs.
+**Session.** `id` (unique in the log) and `start` are required, and `packs` too when there are `entries`. `sport`, `place`, `body_mass` (kg), `effort` (1 to 10), `sensors` and `entries` are optional. `body_mass` is per session because bodyweight volume needs it.
 
-**Session.** `id` (unique in the log) and `start` are required. `sport`, `place`, `body_mass` (kg), `effort` (1 to 10), `sensors` and `entries` are optional. `body_mass` is per session because bodyweight volume needs it.
+**Packs.** Each session pins the packs it was logged with, as `pack@version`. It is always read with those versions, so installing or upgrading a pack never changes an old session. Entries store full IDs. The order matters when [resolving a spoken name](#resolving-a-spoken-name).
 
 **Entry.** Either an `exercise` with at least one set and optional `heard` and `tags`, or a `group` of entries. Groups hold supersets and circuits and can nest. Warm-up is a tag, not an exercise.
 
@@ -235,12 +253,14 @@ Timestamps are ISO 8601 with a UTC offset: `"2026-12-30T06:30:00+01:00"`.
 
 ### Resolving a spoken name
 
-**Provisional.** Case, hyphens and underscores do not matter when comparing names.
+Case, hyphens and underscores do not matter when comparing names.
 
-1. Match the words against `say` and IDs, using exercises whose `say.in` includes the session's sport or is left out.
-2. If several match, one that names the sport beats one that applies anywhere.
-3. The user's own `my` pack beats installed packs.
-4. If it is still unclear, ask once and remember the answer.
+1. Go through the session's `packs` in order. The first pack with a match wins.
+2. An exercise matches if the words equal its ID or one of `say.words`, and `say.in` includes the session's sport or is left out.
+3. If two exercises in that pack match, the one that names the sport wins.
+4. If no pack has a match, ask, and remember the answer.
+
+So list packs from most to least personal: `my` first, then the sport, then `core`. With both `european_football` and `american_football` installed, the first one listed decides what a "game" of football is.
 
 `place` helps choose between scales, such as "blue" at different gyms.
 
@@ -280,19 +300,17 @@ JSON Schemas in [`schemas/`](schemas) cover the structure. References between pa
 - A field called `side`
 - Within one pack, a spoken name that means two things in the same sport. A name that applies in a stated sport and one that applies anywhere do not clash, because the first wins
 - A `roughly` range that runs backwards or maps a scale to itself
-- A log that uses a pack it does not pin, or pins a version that is not available
+- A session that uses a pack it does not pin, pins one twice, or pins a version that is not available
+- A pack version that is not add-only compared with the version before it, when both are available
 - Two sessions with the same `id`
 
 ## Open questions
 
-1. **What pinning promises.** A log pins one version per pack, so adding a colour to `my` and raising the pin also changes which definitions old sessions are read with. Proposed rule: once published, an exercise or scale may be added to but never removed or changed in meaning; such a change gets a new ID.
-2. **Spec version in packs.** A pack does not say which spec version it follows, since its `version` is its own.
-3. **Order of name resolution.** As written, step 2 comes before step 3, so an exercise in `my` with no `say.in` loses to an installed one that names the sport. If the user's own definition should always win, swap them.
-4. Final name. Domains, package names and trademarks are unchecked.
-5. Licence for the spec and packs.
-6. Further dimensions. Adding one only needs a minor spec version. Renaming or splitting one breaks old logs.
-7. Formula syntax for derived metrics, and sample rate for sensor data.
-8. The export: contents and layout. It must bundle the definitions it uses and explain how each number was calculated.
+1. **Spec version in packs.** A pack does not say which spec version it follows, since its `version` is its own.
+2. Final name. Domains, package names and trademarks are unchecked.
+3. Further dimensions. Adding one only needs a minor spec version. Renaming or splitting one breaks old logs.
+4. Formula syntax for derived metrics, and sample rate for sensor data.
+5. The export: contents and layout. It must bundle the definitions it uses and explain how each number was calculated.
 
 ## Prior art
 
@@ -307,3 +325,7 @@ Read on 30 December 2026.
 | Ordered scales such as grades | None found | None found | None found |
 
 None of them lets a user define a sport from scratch on fixed dimensions. Two choices here have precedent: PWF keeps body measurements in a list outside workouts, like `measurements`, and OpenSet counts duration per side, like `side: both`.
+
+## Licence
+
+[MIT](LICENSE), for the specification, schemas, packs and validator.

@@ -1,6 +1,5 @@
 # What a watch leaves behind before anything has been said about the session.
 version: "0.1"
-packs: {}
 sessions:
   - id: a
     start: "2026-12-30T18:00:00+01:00"

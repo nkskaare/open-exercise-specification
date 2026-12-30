@@ -126,7 +126,7 @@ def kind_of(data):
     """Which part a file is, judged by its top-level keys."""
     if isinstance(data, dict):
         for kind, keys in (("pack", {"pack"}),
-                           ("log", {"sessions", "measurements", "packs"}),
+                           ("log", {"sessions", "measurements"}),
                            ("analytics", {"points", "metrics", "same_exercise"})):
             if keys & data.keys():
                 return kind
@@ -264,6 +264,69 @@ def check_pack(pack, packs):
     return problems
 
 
+def check_add_only(pack, packs):
+    """A version must keep everything the version before it defined.
+
+    description, say and show_as are free to change: they never affect what a
+    logged value means.
+    """
+    number = lambda version: [int(n) for n in version.split(".")]
+    earlier = [v for v in packs.by_name[pack["pack"]] if number(v) < number(pack["version"])]
+    if not earlier:
+        return []
+    previous = max(earlier, key=number)
+    old = packs.by_name[pack["pack"]][previous]
+    problems = []
+
+    def report(where, message):
+        problems.append(Problem("not_add_only", where, f"{message} since {previous}; give the new meaning a new ID"))
+
+    def keeps(before, after):
+        """Whether all items remain, in the same order."""
+        rest = iter(after)
+        return all(item in rest for item in before)
+
+    for section in ("exercises", "scales"):
+        for key in old.get(section, {}):
+            if key not in pack.get(section, {}):
+                report(f"{section}.{key}", "has been removed")
+
+    for key, before in old.get("scales", {}).items():
+        after = pack.get("scales", {}).get(key)
+        if after is None:
+            continue
+        if not keeps(before["levels"], after["levels"]):
+            report(f"scales.{key}.levels", "levels have been removed or reordered")
+        if "roughly" in before:
+            a, b = before["roughly"], after.get("roughly", {})
+            if a["scale"] != b.get("scale") or any(b["map"].get(k) != span for k, span in a["map"].items()):
+                report(f"scales.{key}.roughly", "has changed")
+
+    for key, before in old.get("exercises", {}).items():
+        after = pack.get("exercises", {}).get(key)
+        if after is None:
+            continue
+        where = f"exercises.{key}"
+        if before.get("family") != after.get("family"):
+            report(f"{where}.family", "has changed")
+        if "trains" in before:
+            parts = lambda e: [set(e.get("trains", {}).get(k, [])) for k in ("primary", "secondary")]
+            if parts(before) != parts(after):
+                report(f"{where}.trains", "has changed")
+        for field, a in before["fields"].items():
+            b = after["fields"].get(field)
+            at = f"{where}.fields.{field}"
+            if b is None:
+                report(at, "has been removed")
+            elif dimension_of(a) != dimension_of(b):
+                report(at, "dimension has changed")
+            elif dimension_of(a) == "level" and a["scale"] != b["scale"]:
+                report(at, "default scale has changed")
+            elif dimension_of(a) == "label" and not set(a["values"]) <= set(b["values"]):
+                report(at, "values have been removed")
+    return problems
+
+
 # --- Logs -------------------------------------------------------------------
 
 def check_number(value, dimension):
@@ -286,22 +349,29 @@ def check_time(text):
 
 def check_log(log, packs):
     problems = []
-    pins = log.get("packs", {})
 
     def report(where, found):
         if found:
             problems.append(Problem(found[0], where, found[1]))
 
-    for name, version in pins.items():
-        if version not in packs.by_name.get(name, {}):
-            report(f"packs.{name}", ("unknown_pack", f"{name} {version} is not available"))
+    def read_pins(session, where):
+        pins = {}
+        for pin in session.get("packs", []):
+            name, version = pin.split("@")
+            if name in pins:
+                report(f"{where}.packs", ("duplicate_pin", f"{name} is pinned twice"))
+                continue
+            pins[name] = version
+            if version not in packs.by_name.get(name, {}):
+                report(f"{where}.packs", ("unknown_pack", f"{pin} is not available"))
+        return pins
 
-    def lookup(section, full_id, where):
+    def lookup(section, full_id, where, pins):
         """Find a pinned definition, or report why there is none."""
         name = full_id.split("/")[0]
         what = section[:-1]
         if name not in pins:
-            report(where, ("unpinned_pack", f"{full_id} is used, but {name} is not listed under packs"))
+            report(where, ("unpinned_pack", f"{full_id} is used, but {name} is not listed in the session's packs"))
         elif pins[name] in packs.by_name.get(name, {}):  # otherwise reported above
             found = packs.find(section, full_id, pins)
             if found:
@@ -309,7 +379,7 @@ def check_log(log, packs):
             report(where, (f"unknown_{what}", f"unknown {what} {full_id}"))
         return None
 
-    def check_value(value, spec, where):
+    def check_value(value, spec, where, pins):
         dimension = dimension_of(spec)
         if dimension == "label":
             if not isinstance(value, str):
@@ -324,18 +394,18 @@ def check_log(log, packs):
             if not isinstance(level, str):
                 report(where, ("type", f"a level must be quoted text, not {level!r}"))
                 return
-            scale = lookup("scales", scale_id, where)
+            scale = lookup("scales", scale_id, where, pins)
             if scale and level not in scale["levels"]:
                 report(where, ("unknown_level", f"{level!r} is not a level of {scale_id}"))
         else:
             report(where, check_number(value, dimension))
 
-    def check_entry(entry, where):
+    def check_entry(entry, where, pins):
         if "group" in entry:
             for i, inner in enumerate(entry["group"]):
-                check_entry(inner, f"{where}.group.{i}")
+                check_entry(inner, f"{where}.group.{i}", pins)
             return
-        exercise = lookup("exercises", entry["exercise"], f"{where}.exercise")
+        exercise = lookup("exercises", entry["exercise"], f"{where}.exercise", pins)
         if exercise is None:
             return
         for i, performed in enumerate(entry["sets"]):
@@ -346,7 +416,7 @@ def check_log(log, packs):
                 if field not in exercise["fields"]:
                     report(at, ("unknown_field", f"{entry['exercise']} has no field {field!r}"))
                 else:
-                    check_value(value, exercise["fields"][field], at)
+                    check_value(value, exercise["fields"][field], at, pins)
 
     for i, m in enumerate(log.get("measurements", [])):
         report(f"measurements.{i}.at", check_time(m["at"]))
@@ -359,8 +429,9 @@ def check_log(log, packs):
             report(f"{where}.id", ("duplicate_session", f"{session['id']!r} is used by an earlier session"))
         ids.add(session["id"])
         report(f"{where}.start", check_time(session["start"]))
+        pins = read_pins(session, where)
         for j, entry in enumerate(session.get("entries", [])):
-            check_entry(entry, f"{where}.entries.{j}")
+            check_entry(entry, f"{where}.entries.{j}", pins)
     return problems
 
 
@@ -406,7 +477,7 @@ def check_analytics(analytics, packs):
 
 # --- Putting it together ----------------------------------------------------
 
-CHECKS = {"pack": check_pack, "log": check_log, "analytics": check_analytics}
+CHECKS = {"pack": lambda pack, packs: check_pack(pack, packs) + check_add_only(pack, packs), "log": check_log, "analytics": check_analytics}
 
 
 def validate(texts, pack_texts=None):
@@ -444,7 +515,7 @@ def main(argv=None):
     for path in args.packs:
         if not path.exists():
             parser.error(f"{path} does not exist")
-        for p in sorted(path.glob("*.yaml")) if path.is_dir() else [path]:
+        for p in sorted(path.rglob("*.yaml")) if path.is_dir() else [path]:
             if p.resolve() not in files:
                 extra[p.resolve()] = str(p)
     try:
