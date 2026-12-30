@@ -7,7 +7,6 @@ exercises:
   pull_up:
     description: Hang from a bar and pull until the chin passes it.
     say: {words: [pull-up, hang-up]}
-    bodyweight: 1.0
     fields: {reps: count, added_load: mass}
     trains: {primary: [lats], secondary: [biceps, forearms, upper_back]}
   wide_pull_up:
@@ -15,7 +14,6 @@ exercises:
     link: https://wger.de/en/exercise/1695/view/
     say: {words: [wide pull-up, wide grip pull-up]}
     family: core/pull_up
-    bodyweight: 1.0
     fields: {reps: count, added_load: mass}
     trains: {primary: [lats], secondary: [upper_back, forearms]}
   chin_up:
@@ -23,7 +21,6 @@ exercises:
     link: https://wger.de/en/exercise/152/view/
     say: {words: [chin-up]}
     family: core/pull_up
-    bodyweight: 1.0
     fields: {reps: count, added_load: mass}
     trains: {primary: [lats, biceps], secondary: [forearms, upper_back]}
   lat_pulldown:
@@ -71,14 +68,12 @@ exercises:
     description: From a plank on the hands, lower the chest to the floor and press back up.
     link: https://wger.de/en/exercise/1551/view/
     say: {words: [push-up, press-up]}
-    bodyweight: 0.65  # estimate
     fields: {reps: count, added_load: mass}
     trains: {primary: [chest], secondary: [triceps, front_shoulders, abs]}
   dip:
     description: Hold yourself up on two bars, lower the body by bending the elbows, and press back up.
     link: https://wger.de/en/exercise/194/view/
     say: {words: [dips]}
-    bodyweight: 1.0
     fields: {reps: count, added_load: mass}
     trains: {primary: [chest, triceps], secondary: [front_shoulders]}
   bench_press:

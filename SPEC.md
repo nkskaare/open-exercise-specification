@@ -22,7 +22,7 @@ Parts marked **Provisional** are implemented as described but not yet confirmed.
 | Pack | Exercises and scales | `pack` |
 | Log | Sessions and measurements: what was done | `sessions`, `measurements` or `packs` |
 | Plan | Sessions to do | `plan` |
-| Analytics | Weights, formulas, points, merged duplicates | `points`, `metrics` or `same_exercise` |
+| Analytics | Weights, formulas, points, merged duplicates | `points`, `bodyweight`, `metrics` or `same_exercise` |
 
 In a pack, `version` is the pack's own version. In a log, plan or analytics file, it is the version of this specification.
 
@@ -156,7 +156,7 @@ A new version keeps everything the one before it defined. A changed meaning gets
 | New exercises, scales and fields | Every existing exercise, scale and field |
 | New levels, anywhere on a scale | Existing levels and their order |
 | New `values` on a label | Existing `values` |
-| `roughly`, `trains` or `bodyweight` where there was none, and new levels in `roughly` | Existing `roughly` ranges, `trains` and `bodyweight` |
+| `roughly` or `trains` where there was none, and new levels in `roughly` | Existing `roughly` ranges and `trains` |
 | `description`, `link`, `say` and `show_as` | A field's dimension and default scale, and `family` |
 
 `description` may be made clearer, but must not come to mean something else. No program can check that.
@@ -174,8 +174,9 @@ Versions are compared number by number, so `0.10` comes after `0.9`.
 | `say.words` | no | Extra spoken names. The ID with spaces always works |
 | `say.in` | no | Sports where the names, the ID included, apply. Left out means any |
 | `family` | no | Full ID of a base exercise, which has no family itself |
-| `bodyweight` | no | Share of body weight lifted, above 0 and up to 1. See [Bodyweight](#bodyweight) |
 | `trains` | no | `primary` and optional `secondary` body parts |
+
+An exercise says what it is and what can be measured, never how much something counts. Such numbers are opinions, and belong in [analytics](#analytics).
 
 `say` only helps interpret speech. It never restricts what can be logged where.
 
@@ -187,21 +188,6 @@ A field is a dimension name, or an object:
 | `scale` | required for `level`, otherwise not allowed | Full ID of the default scale |
 | `values` | required for `label`, otherwise not allowed | The allowed values |
 | `show_as` | optional | Unit to display, one of the dimension's units. Storage is unaffected |
-
-### Bodyweight
-
-```yaml
-push_up:
-  bodyweight: 0.65
-  fields: {reps: count, added_load: mass}
-```
-
-`bodyweight` lets analytics compare bodyweight and weighted exercises by [load](#load). It is an estimate, set by the pack's author.
-
-- Leave it out where one number means little, such as climbing or running.
-- Leave it out for standing leg exercises too. Nobody counts body weight in a squat, so a squat, lunge or calf raise has a `load`: the weight held or carried.
-- It is not inherited through `family`. Each exercise states its own. To use another value, define your own exercise with `family`.
-- An exercise with `bodyweight` cannot have a field called `load`, since the load would be ambiguous. Use `added_load`.
 
 ### New field or new exercise?
 
@@ -363,17 +349,19 @@ See [`examples/plan.yaml`](examples/plan.yaml) for a longer one.
 version: "0.1"
 points:
   climbing/french_boulder: {"5": 1, "6A": 3, "6B": 5}
+bodyweight: {core/pull_up: 1.0, core/push_up: 0.65}
 metrics:
   football_impact:
     exercise: football/match
-    weights: {goals: 3, assists: 2}
+    weights: {goals: 3, assists: 2, goals_against: -1}
     better: higher
 same_exercise:
   - [core/bench_press, my/bench_press]
 ```
 
 - `points` gives levels a value.
-- `weights` suit counts. A weight is a number, or `higher` (+1), `lower` (-1) or `neutral` (0).
+- `bodyweight` gives exercises a share of body weight. See [Load](#load).
+- `weights` suit counts. A weight is a number, or `higher` (+1), `lower` (-1) or `neutral` (0). Numbers may be negative, as for goals against you.
 - Weights that span several dimensions must all be numbers. Labels cannot be weighted.
 - `same_exercise` is the user's own statement that definitions are one. It is reversible and leaves the log alone.
 - Two packs defining the same exercise only splits progress history and records. Muscle load and totals still work.
@@ -382,14 +370,17 @@ All numbers here are placeholders.
 
 ### Load
 
-Load is derived, never logged. An exercise with `bodyweight` has:
+Load is derived, never logged. `bodyweight` gives the share of body weight that an exercise lifts, above 0 and up to 1. Together with a measured `body_mass`, it makes bodyweight and weighted exercises comparable:
 
     load = body_mass * bodyweight + added_load
 
 - A missing `added_load` counts as 0. A negative one is assistance.
-- For someone weighing 80 kg, a pull-up is 80, with 10 kg added 90, with 20 kg of assistance 60, and a push-up is 52.
-- An exercise without `bodyweight` uses its `load` field as it is.
-- If no `body_mass` is known, the load of a bodyweight exercise is unknown. Say so, and do not guess. The reps still count.
+- For someone weighing 80 kg, a pull-up with share 1.0 is 80, with 10 kg added 90, and with 20 kg of assistance 60. A push-up with share 0.65 is 52.
+- An exercise with a field called `load` uses that instead of `added_load`. It rarely needs a share: a squat with 60 kg is 60, unless you choose to count body weight too. If its `load` was not logged, the result is unknown.
+- An exercise with neither a share nor a `load` field has no load.
+- If no `body_mass` is known, the load of an exercise with a share is unknown. Say so, and do not guess. The reps still count.
+
+The shares are estimates, and each user's own choice. Leave out exercises where one number means little, such as climbing or running.
 
 Similar load does not mean the same exercise. Analytics may compare the loads of a pull-up and a lat pulldown, and add up their volume per body part, but must not merge their history or records. Cable machines differ, and a pull-up needs more stabilising.
 
@@ -404,7 +395,7 @@ JSON Schemas in [`schemas/`](schemas) cover the structure. References between pa
 - A `family` that is missing, points to itself, or points to an exercise that has a family
 - A body part listed as both primary and secondary
 - A field called `side`, `rest` or `end`
-- A `bodyweight` that is not above 0 and at most 1, or one on an exercise with a field called `load`
+- A `bodyweight` share that is not above 0 and at most 1
 - Within one pack, a spoken name that means two things in the same sport. A name that applies in a stated sport and one that applies anywhere do not clash, because the first wins
 - A `roughly` range that runs backwards or maps a scale to itself
 - A log or plan that uses a pack it does not pin, pins one twice, or pins a version that is not available

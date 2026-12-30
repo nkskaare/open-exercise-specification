@@ -41,8 +41,6 @@ export interface Exercise {
   link?: string;
   say?: { words?: string[]; in?: string[] };
   family?: string;
-  /** Estimated share of body weight lifted, above 0 and up to 1. */
-  bodyweight?: number;
   fields: Record<string, Field>;
   trains?: { primary: string[]; secondary?: string[] };
 }
@@ -161,6 +159,8 @@ export interface Metric {
 export interface Analytics {
   version: string;
   points?: Record<string, Record<string, number>>;
+  /** Share of body weight lifted, above 0 and up to 1, by exercise. */
+  bodyweight?: Record<string, number>;
   metrics?: Record<string, Metric>;
   same_exercise?: string[][];
 }

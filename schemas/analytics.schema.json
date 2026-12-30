@@ -22,6 +22,18 @@
         }
       }
     },
+    "bodyweight": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/full_id"
+      },
+      "additionalProperties": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 1
+      },
+      "description": "Share of body weight lifted, by exercise."
+    },
     "metrics": {
       "type": "object",
       "propertyNames": {

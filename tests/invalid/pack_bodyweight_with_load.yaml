@@ -1,8 +1,0 @@
-# expect: ambiguous_load
-# says: use added_load
-pack: test
-version: "0.1"
-exercises:
-  muscle_up:
-    bodyweight: 1.0
-    fields: {reps: count, load: mass}

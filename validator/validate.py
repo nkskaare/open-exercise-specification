@@ -139,7 +139,7 @@ def kind_of(data):
         for kind, keys in (("pack", {"pack"}),
                            ("plan", {"plan"}),
                            ("log", {"sessions", "measurements", "packs"}),
-                           ("analytics", {"points", "metrics", "same_exercise"})):
+                           ("analytics", {"points", "bodyweight", "metrics", "same_exercise"})):
             if keys & data.keys():
                 return kind
     return None
@@ -249,9 +249,6 @@ def check_pack(pack, packs):
                 report("unknown_unit", f"{at}.show_as",
                        f"{spec['show_as']!r} is not a unit of {spec['dimension']} ({', '.join(units) or 'it has none'})")
 
-        if "bodyweight" in exercise and "load" in exercise["fields"]:
-            report("ambiguous_load", f"{where}.fields.load", "an exercise with bodyweight cannot have a load field; use added_load")
-
         family = exercise.get("family")
         if family == f"{name}/{key}":
             report("family", f"{where}.family", "an exercise cannot be its own family")
@@ -326,8 +323,6 @@ def check_add_only(pack, packs):
         where = f"exercises.{key}"
         if before.get("family") != after.get("family"):
             report(f"{where}.family", "has changed")
-        if "bodyweight" in before and before["bodyweight"] != after.get("bodyweight"):
-            report(f"{where}.bodyweight", "has changed")
         if "trains" in before:
             parts = lambda e: [set(e.get("trains", {}).get(k, [])) for k in ("primary", "secondary")]
             if parts(before) != parts(after):
@@ -544,6 +539,10 @@ def check_analytics(analytics, packs):
             if not any(level in s["levels"] for s in scales):
                 report("unknown_level", f"points.{scale_id}.{level}", f"{level!r} is not a level of {scale_id}")
 
+    for exercise in analytics.get("bodyweight", {}):
+        if not packs.find("exercises", exercise):
+            report("unknown_exercise", f"bodyweight.{exercise}", f"unknown exercise {exercise}")
+
     for name, metric in analytics.get("metrics", {}).items():
         where = f"metrics.{name}"
         exercises = packs.find("exercises", metric["exercise"])
@@ -569,16 +568,19 @@ def check_analytics(analytics, packs):
     return problems
 
 
-def load_of(exercise, performed, body_mass=None):
+def load_of(exercise, performed, bodyweight=None, body_mass=None):
     """The load of one set in kilograms, or None if it is not known.
 
+    bodyweight is the exercise's share in the analytics file, if it has one.
     body_mass is the latest reading at or before the start of the session.
     """
-    if "bodyweight" not in exercise:
-        return performed.get("load")
-    if body_mass is None:
-        return None
-    return body_mass * exercise["bodyweight"] + performed.get("added_load", 0)
+    if "load" in exercise["fields"]:
+        weight = performed.get("load")
+    else:
+        weight = performed.get("added_load", 0) if bodyweight is not None else None
+    if bodyweight is None or weight is None:
+        return weight
+    return None if body_mass is None else body_mass * bodyweight + weight
 
 
 # --- Putting it together ----------------------------------------------------

@@ -1,0 +1,4 @@
+# expect: structure
+# says: less than or equal to the minimum of 0
+version: "0.1"
+bodyweight: {core/pull_up: 0}

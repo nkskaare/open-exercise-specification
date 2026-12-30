@@ -88,7 +88,7 @@ def test_same_pack_twice():
 def test_load(case):
     pack, exercise = case["exercise"].split("/")
     definition = yaml.safe_load((ROOT / "packs" / pack / "0.1.yaml").read_text(encoding="utf-8"))["exercises"][exercise]
-    assert v.load_of(definition, case["set"], case["body_mass"]) == case["load"]
+    assert v.load_of(definition, case["set"], case["bodyweight"], case["body_mass"]) == case["load"]
 
 
 DOC_EXAMPLES = [(name, block) for name in ("SPEC.md", "README.md")

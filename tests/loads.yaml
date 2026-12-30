@@ -1,11 +1,15 @@
 # Shared by both validators' tests. load is null when it is not known.
-- {exercise: core/pull_up, body_mass: 80, set: {reps: 5}, load: 80}
-- {exercise: core/pull_up, body_mass: 80, set: {reps: 5, added_load: 10}, load: 90}
-- {exercise: core/pull_up, body_mass: 80, set: {reps: 5, added_load: -20}, load: 60}
-- {exercise: core/push_up, body_mass: 80, set: {reps: 5}, load: 52}
-- {exercise: core/pull_up, body_mass: null, set: {reps: 5, added_load: 10}, load: null}
-- {exercise: core/lat_pulldown, body_mass: 80, set: {reps: 5, load: 60}, load: 60}
-- {exercise: core/lat_pulldown, body_mass: null, set: {reps: 5, load: 60}, load: 60}
-- {exercise: core/lat_pulldown, body_mass: 80, set: {reps: 5}, load: null}
-- {exercise: running/run, body_mass: 80, set: {distance: 5000}, load: null}
-- {exercise: core/lunge, body_mass: 80, set: {reps: 10, load: 20}, load: 20}
+- {exercise: core/pull_up, bodyweight: 1.0, body_mass: 80, set: {reps: 5}, load: 80}
+- {exercise: core/pull_up, bodyweight: 1.0, body_mass: 80, set: {reps: 5, added_load: 10}, load: 90}
+- {exercise: core/pull_up, bodyweight: 1.0, body_mass: 80, set: {reps: 5, added_load: -20}, load: 60}
+- {exercise: core/push_up, bodyweight: 0.65, body_mass: 80, set: {reps: 5}, load: 52}
+# No reading of body weight, or no share in analytics.
+- {exercise: core/pull_up, bodyweight: 1.0, body_mass: null, set: {reps: 5, added_load: 10}, load: null}
+- {exercise: core/pull_up, bodyweight: null, body_mass: 80, set: {reps: 5, added_load: 10}, load: null}
+# Exercises with a load field.
+- {exercise: core/lat_pulldown, bodyweight: null, body_mass: 80, set: {reps: 5, load: 60}, load: 60}
+- {exercise: core/lat_pulldown, bodyweight: null, body_mass: null, set: {reps: 5, load: 60}, load: 60}
+- {exercise: core/lat_pulldown, bodyweight: null, body_mass: 80, set: {reps: 5}, load: null}
+- {exercise: core/lunge, bodyweight: 0.5, body_mass: 80, set: {reps: 10, load: 20}, load: 60}
+- {exercise: core/lunge, bodyweight: 0.5, body_mass: 80, set: {reps: 10}, load: null}
+- {exercise: running/run, bodyweight: null, body_mass: 80, set: {distance: 5000}, load: null}

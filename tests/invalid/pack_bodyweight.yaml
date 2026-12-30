@@ -1,8 +1,8 @@
 # expect: structure
-# says: less than or equal to the minimum of 0
+# says: 'bodyweight' was unexpected
 pack: test
 version: "0.1"
 exercises:
   muscle_up:
-    bodyweight: 0
+    bodyweight: 1.0
     fields: {reps: count, added_load: mass}

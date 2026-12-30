@@ -1,0 +1,4 @@
+# expect: structure
+# says: greater than the maximum of 1
+version: "0.1"
+bodyweight: {core/push_up: 65}

@@ -121,7 +121,7 @@ export function kindOf(data: unknown): Kind | null {
   if (has("pack")) return "pack";
   if (has("plan")) return "plan";
   if (has("sessions", "measurements", "packs")) return "log";
-  if (has("points", "metrics", "same_exercise")) return "analytics";
+  if (has("points", "bodyweight", "metrics", "same_exercise")) return "analytics";
   return null;
 }
 
@@ -261,10 +261,6 @@ function checkPack(pack: Pack, available: Packs): Problem[] {
       }
     }
 
-    if (exercise.bodyweight !== undefined && Object.hasOwn(exercise.fields, "load")) {
-      report("ambiguous_load", `${where}.fields.load`, "an exercise with bodyweight cannot have a load field; use added_load");
-    }
-
     if (exercise.family === `${name}/${key}`) {
       report("family", `${where}.family`, "an exercise cannot be its own family");
     } else if (exercise.family !== undefined) {
@@ -344,7 +340,6 @@ function checkAddOnly(pack: Pack, available: Packs): Problem[] {
     if (!after) continue;
     const where = `exercises.${key}`;
     if (before.family !== after.family) report(`${where}.family`, "has changed");
-    if (before.bodyweight !== undefined && before.bodyweight !== after.bodyweight) report(`${where}.bodyweight`, "has changed");
     if (before.trains && !(sameItems(before.trains.primary, after.trains?.primary) &&
         sameItems(before.trains.secondary, after.trains?.secondary))) {
       report(`${where}.trains`, "has changed");
@@ -578,6 +573,12 @@ function checkAnalytics(analytics: Analytics, available: Packs): Problem[] {
     }
   }
 
+  for (const exercise of Object.keys(analytics.bodyweight ?? {})) {
+    if (!available.find("exercises", exercise).length) {
+      report("unknown_exercise", `bodyweight.${exercise}`, `unknown exercise ${exercise}`);
+    }
+  }
+
   for (const [name, metric] of entries(analytics.metrics)) {
     const where = `metrics.${name}`;
     const exercises = available.find("exercises", metric.exercise);
@@ -614,14 +615,18 @@ function checkAnalytics(analytics: Analytics, available: Packs): Problem[] {
 }
 
 /**
- * The load of one set in kilograms, or null if it is not known. `bodyMass` is the
- * latest reading at or before the start of the session.
+ * The load of one set in kilograms, or null if it is not known. `bodyweight` is the
+ * exercise's share in the analytics file, if it has one. `bodyMass` is the latest
+ * reading at or before the start of the session.
  */
-export function loadOf(exercise: Exercise, performed: PerformedSet, bodyMass?: number | null): number | null {
+export function loadOf(
+  exercise: Exercise, performed: PerformedSet, { bodyweight, bodyMass }: { bodyweight?: number | null; bodyMass?: number | null } = {},
+): number | null {
   const mass = (field: string) => (typeof performed[field] === "number" ? performed[field] : null);
-  if (exercise.bodyweight === undefined) return mass("load");
-  if (bodyMass === undefined || bodyMass === null) return null;
-  return bodyMass * exercise.bodyweight + (mass("added_load") ?? 0);
+  const share = bodyweight ?? null;
+  const weight = Object.hasOwn(exercise.fields, "load") ? mass("load") : share === null ? null : mass("added_load") ?? 0;
+  if (share === null || weight === null) return weight;
+  return bodyMass === undefined || bodyMass === null ? null : bodyMass * share + weight;
 }
 
 // --- Putting it together ----------------------------------------------------

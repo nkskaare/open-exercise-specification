@@ -123,12 +123,6 @@
         "family": {
           "$ref": "common.schema.json#/$defs/full_id"
         },
-        "bodyweight": {
-          "type": "number",
-          "exclusiveMinimum": 0,
-          "maximum": 1,
-          "description": "Estimated share of body weight lifted."
-        },
         "fields": {
           "type": "object",
           "propertyNames": {

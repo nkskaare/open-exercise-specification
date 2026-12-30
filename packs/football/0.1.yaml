@@ -3,9 +3,9 @@ version: "0.1"
 description: Association football, also called soccer.
 exercises:
   match:
-    description: A match, competitive or friendly. Duration is time on the pitch.
+    description: A match, competitive or friendly. Duration is time on the pitch. Goals and assists are your own, goals against are the whole team's.
     say: {words: [game], in: [football]}
-    fields: {duration: time, goals: count, assists: count}
+    fields: {duration: time, goals: count, assists: count, goals_against: count}
     trains: {primary: [quads, hamstrings, calves], secondary: [adductors, glutes]}
   team_training:
     description: An organised training session with the team.

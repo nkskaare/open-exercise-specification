@@ -2,10 +2,18 @@
 version: "0.1"
 points:
   climbing/french_boulder: {"5": 1, "6A": 3, "6B": 5}
+bodyweight:
+  core/pull_up: 1.0
+  core/wide_pull_up: 1.0
+  core/chin_up: 1.0
+  core/dip: 1.0
+  core/push_up: 0.65
+  climbing/finger_pull_up: 1.0
+  climbing/finger_hang: 1.0
 metrics:
   football_impact:
     exercise: football/match
-    weights: {goals: 3, assists: 2}
+    weights: {goals: 3, assists: 2, goals_against: -1}
     better: higher
 same_exercise:
   - [core/bench_press, my/bench_press]

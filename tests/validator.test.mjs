@@ -45,10 +45,10 @@ for (const { from, to, where } of cases) {
   });
 }
 
-for (const { exercise, body_mass, set, load: expected } of parse(read("tests/loads.yaml"))) {
-  test(`load: ${exercise} ${JSON.stringify(set)} at ${body_mass} kg`, () => {
+for (const { exercise, bodyweight, body_mass: bodyMass, set, load: expected } of parse(read("tests/loads.yaml"))) {
+  test(`load: ${exercise} ${JSON.stringify(set)} at ${bodyMass} kg, share ${bodyweight}`, () => {
     const [pack, name] = exercise.split("/");
-    assert.equal(loadOf(parse(packs[`packs/${pack}/0.1.yaml`]).exercises[name], set, body_mass), expected);
+    assert.equal(loadOf(parse(packs[`packs/${pack}/0.1.yaml`]).exercises[name], set, { bodyweight, bodyMass }), expected);
   });
 }
 
