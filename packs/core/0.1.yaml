@@ -11,18 +11,21 @@ exercises:
     trains: {primary: [lats], secondary: [biceps, forearms, upper_back]}
   wide_pull_up:
     description: Pull-up with the hands clearly wider than the shoulders.
+    link: https://wger.de/en/exercise/1695/view/
     say: {words: [wide pull-up, wide grip pull-up]}
     family: core/pull_up
     fields: {reps: count, added_load: mass}
     trains: {primary: [lats], secondary: [upper_back, forearms]}
   chin_up:
     description: Pull-up with the palms facing you.
+    link: https://wger.de/en/exercise/152/view/
     say: {words: [chin-up]}
     family: core/pull_up
     fields: {reps: count, added_load: mass}
     trains: {primary: [lats, biceps], secondary: [forearms, upper_back]}
   lat_pulldown:
     description: Seated at a cable machine, pull a bar from overhead to the upper chest.
+    link: https://wger.de/en/exercise/723/view/
     say: {words: [pulldown, lat pull-down]}
     fields: {reps: count, load: mass}
     trains: {primary: [lats], secondary: [biceps, forearms, upper_back]}
@@ -38,20 +41,24 @@ exercises:
     trains: {primary: [upper_back, lats], secondary: [biceps, rear_shoulders, lower_back]}
   seated_row:
     description: Seated at a cable machine, pull a handle to the stomach.
+    link: https://wger.de/en/exercise/1117/view/
     say: {words: [cable row]}
     fields: {reps: count, load: mass}
     trains: {primary: [upper_back, lats], secondary: [biceps, rear_shoulders]}
   face_pull:
     description: Pull a cable rope towards the face with high elbows.
+    link: https://wger.de/en/exercise/222/view/
     fields: {reps: count, load: mass}
     trains: {primary: [rear_shoulders], secondary: [upper_back, rotator_cuff, traps]}
   biceps_curl:
     description: Bend the elbows to lift a barbell from the thighs to the shoulders. Load includes the bar.
+    link: https://wger.de/en/exercise/91/view/
     say: {words: [curl, bicep curl, barbell curl]}
     fields: {reps: count, load: mass}
     trains: {primary: [biceps], secondary: [forearms]}
   dumbbell_curl:
     description: Biceps curl with a dumbbell in each hand. Load is one dumbbell.
+    link: https://wger.de/en/exercise/92/view/
     family: core/biceps_curl
     fields: {reps: count, load: mass}
     trains: {primary: [biceps], secondary: [forearms]}
@@ -59,21 +66,25 @@ exercises:
   # Push
   push_up:
     description: From a plank on the hands, lower the chest to the floor and press back up.
+    link: https://wger.de/en/exercise/1551/view/
     say: {words: [push-up, press-up]}
     fields: {reps: count, added_load: mass}
     trains: {primary: [chest], secondary: [triceps, front_shoulders, abs]}
   dip:
     description: Hold yourself up on two bars, lower the body by bending the elbows, and press back up.
+    link: https://wger.de/en/exercise/194/view/
     say: {words: [dips]}
     fields: {reps: count, added_load: mass}
     trains: {primary: [chest, triceps], secondary: [front_shoulders]}
   bench_press:
     description: Lying on a flat bench, lower a barbell to the chest and press it up. Load includes the bar.
+    link: https://wger.de/en/exercise/73/view/
     say: {words: [bench]}
     fields: {reps: count, load: mass}
     trains: {primary: [chest], secondary: [triceps, front_shoulders]}
   incline_bench_press:
     description: Bench press on a bench with a raised back. Load includes the bar.
+    link: https://wger.de/en/exercise/538/view/
     say: {words: [incline bench, incline press, inclined bench press]}
     family: core/bench_press
     fields: {reps: count, load: mass, bench_angle: angle}
@@ -85,11 +96,13 @@ exercises:
     trains: {primary: [front_shoulders], secondary: [triceps, side_shoulders, traps]}
   lateral_raise:
     description: Raise a dumbbell in each hand out to the sides, to shoulder height. Load is one dumbbell.
+    link: https://wger.de/en/exercise/348/view/
     say: {words: [side raise]}
     fields: {reps: count, load: mass}
     trains: {primary: [side_shoulders], secondary: [traps]}
   triceps_pushdown:
     description: At a cable machine, push the handle down by straightening the elbows.
+    link: https://wger.de/en/exercise/1185/view/
     say: {words: [pushdown, tricep pushdown]}
     fields: {reps: count, load: mass}
     trains: {primary: [triceps]}
@@ -97,36 +110,43 @@ exercises:
   # Legs
   back_squat:
     description: With a barbell on the upper back, squat down and stand up. Load includes the bar.
+    link: https://wger.de/en/exercise/615/view/
     say: {words: [squat]}
     fields: {reps: count, load: mass}
     trains: {primary: [quads, glutes], secondary: [adductors, hamstrings, lower_back]}
   front_squat:
     description: Squat with the barbell across the front of the shoulders. Load includes the bar.
+    link: https://wger.de/en/exercise/257/view/
     family: core/back_squat
     fields: {reps: count, load: mass}
     trains: {primary: [quads], secondary: [glutes, adductors, upper_back, abs]}
   lunge:
     description: Step forward, lower the back knee towards the floor, and return.
+    link: https://wger.de/en/exercise/984/view/
     say: {words: [lunges]}
     fields: {reps: count, added_load: mass}
     trains: {primary: [quads, glutes], secondary: [adductors, hamstrings]}
   leg_press:
     description: Seated in a machine, push a weighted platform away with the feet.
+    link: https://wger.de/en/exercise/371/view/
     say: {words: [leg push]}
     fields: {reps: count, load: mass}
     trains: {primary: [quads, glutes], secondary: [adductors, hamstrings]}
   leg_extension:
     description: Seated in a machine, straighten the knees against a pad on the shins.
+    link: https://wger.de/en/exercise/369/view/
     say: {words: [leg extensions]}
     fields: {reps: count, load: mass}
     trains: {primary: [quads]}
   leg_curl:
     description: In a machine, bend the knees against a pad behind the ankles.
+    link: https://wger.de/en/exercise/364/view/
     say: {words: [hamstring curl, leg curls]}
     fields: {reps: count, load: mass}
     trains: {primary: [hamstrings], secondary: [calves]}
   deadlift:
     description: Lift a barbell from the floor until standing upright. Load includes the bar.
+    link: https://wger.de/en/exercise/184/view/
     fields: {reps: count, load: mass}
     trains: {primary: [glutes, hamstrings, lower_back], secondary: [quads, traps, upper_back, forearms]}
   romanian_deadlift:
@@ -137,10 +157,12 @@ exercises:
     trains: {primary: [hamstrings, glutes], secondary: [lower_back, forearms]}
   hip_thrust:
     description: With the upper back on a bench and a barbell over the hips, lift the hips. Load includes the bar.
+    link: https://wger.de/en/exercise/294/view/
     fields: {reps: count, load: mass}
     trains: {primary: [glutes], secondary: [hamstrings]}
   calf_raise:
     description: Rise onto the toes and lower again.
+    link: https://wger.de/en/exercise/622/view/
     say: {words: [calf raises]}
     fields: {reps: count, added_load: mass}
     trains: {primary: [calves]}
@@ -155,15 +177,18 @@ exercises:
   # Core
   plank:
     description: Hold the body straight, resting on the forearms and toes.
+    link: https://wger.de/en/exercise/458/view/
     fields: {duration: duration, added_load: mass}
     trains: {primary: [abs], secondary: [obliques, lower_back]}
   side_plank:
     description: Hold the body straight and sideways, resting on one forearm.
+    link: https://wger.de/en/exercise/580/view/
     family: core/plank
     fields: {duration: duration, added_load: mass}
     trains: {primary: [obliques], secondary: [abs, abductors]}
   hanging_leg_raise:
     description: Hang from a bar and lift the legs in front of you.
+    link: https://wger.de/en/exercise/283/view/
     say: {words: [leg raise]}
     fields: {reps: count, added_load: mass}
     trains: {primary: [abs, hip_flexors], secondary: [obliques, forearms]}

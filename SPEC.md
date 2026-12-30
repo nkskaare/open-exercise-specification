@@ -139,7 +139,7 @@ A new version keeps everything the one before it defined. A changed meaning gets
 | New levels, anywhere on a scale | Existing levels and their order |
 | New `values` on a label | Existing `values` |
 | `roughly` or `trains` where there was none, and new levels in `roughly` | Existing `roughly` ranges and `trains` |
-| `description`, `say` and `show_as` | A field's dimension and default scale, and `family` |
+| `description`, `link`, `say` and `show_as` | A field's dimension and default scale, and `family` |
 
 `description` may be made clearer, but must not come to mean something else. No program can check that.
 
@@ -152,6 +152,7 @@ Versions are compared number by number, so `0.10` comes after `0.9`.
 | ID (the key) | yes | Unique within its pack |
 | `fields` | yes | What can be measured. Each maps to a dimension |
 | `description` | no | What the exercise is, for people and AI |
+| `link` | no | Web page that explains the exercise, starting with `https://`. The `description` must make sense without it |
 | `say.words` | no | Extra spoken names. The ID with spaces always works |
 | `say.in` | no | Sports where the names, the ID included, apply. Left out means any |
 | `family` | no | Full ID of a base exercise, which has no family itself |

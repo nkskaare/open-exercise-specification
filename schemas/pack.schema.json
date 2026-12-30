@@ -93,6 +93,11 @@
         "description": {
           "$ref": "common.schema.json#/$defs/text"
         },
+        "link": {
+          "type": "string",
+          "pattern": "^https://\\S+$",
+          "description": "A web address starting with https://."
+        },
         "say": {
           "type": "object",
           "properties": {

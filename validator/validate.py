@@ -267,7 +267,7 @@ def check_pack(pack, packs):
 def check_add_only(pack, packs):
     """A version must keep everything the version before it defined.
 
-    description, say and show_as are free to change: they never affect what a
+    description, link, say and show_as are free to change: they never affect what a
     logged value means.
     """
     number = lambda version: [int(n) for n in version.split(".")]

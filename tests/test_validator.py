@@ -74,7 +74,7 @@ exercises:
     ("[low, high]", "[lowest, low, middle, high]", None),
     ('{low: ["4", "5"]}', '{low: ["4", "5"], high: ["6A", "7A"]}', None),
     ("[won, lost]", "[drawn, lost, won]", None),
-    ("{fields: {reps: count}}", "{say: {words: [b]}, fields: {reps: {dimension: count}, laps: count}, trains: {primary: [abs]}}", None),
+    ("{fields: {reps: count}}", "{link: https://example.org/b, say: {words: [b]}, fields: {reps: {dimension: count}, laps: count}, trains: {primary: [abs]}}", None),
     # Everything else needs a new ID.
     ("[low, high]", "[high, low]", "scales.s.levels"),
     ('["4", "5"]', '["4", "6A"]', "scales.s.roughly"),

@@ -1,0 +1,8 @@
+# expect: structure
+# says: starting with https://
+pack: test
+version: "0.1"
+exercises:
+  jump:
+    link: example.org/jump
+    fields: {reps: count}
