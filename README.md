@@ -74,6 +74,8 @@ The same validator, with types and the packs included. It works in Node 20 or la
 npm install github:nkskaare/open-exercise-specification
 ```
 
+npm 12 blocks installs from GitHub unless your project's `.npmrc` says `allow-git=root`.
+
 ```ts
 import { validate, packs } from "open-exercise-specification";
 
