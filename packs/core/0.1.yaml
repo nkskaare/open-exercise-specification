@@ -171,20 +171,20 @@ exercises:
   stationary_bike:
     description: Pedalling on a bike that stands still.
     say: {words: [bike, exercise bike, spinning bike]}
-    fields: {duration: duration, distance: distance, power: power, cadence: frequency}
+    fields: {duration: time, distance: distance, power: power, cadence: frequency}
     trains: {primary: [quads], secondary: [glutes, hamstrings, calves]}
 
   # Core
   plank:
     description: Hold the body straight, resting on the forearms and toes.
     link: https://wger.de/en/exercise/458/view/
-    fields: {duration: duration, added_load: mass}
+    fields: {duration: time, added_load: mass}
     trains: {primary: [abs], secondary: [obliques, lower_back]}
   side_plank:
     description: Hold the body straight and sideways, resting on one forearm.
     link: https://wger.de/en/exercise/580/view/
     family: core/plank
-    fields: {duration: duration, added_load: mass}
+    fields: {duration: time, added_load: mass}
     trains: {primary: [obliques], secondary: [abs, abductors]}
   hanging_leg_raise:
     description: Hang from a bar and lift the legs in front of you.

@@ -145,6 +145,8 @@ def check_structure(kind, data):
             message = f"{e.instance!r} is not one of: {', '.join(map(str, e.validator_value))}"
         elif e.schema is False or e.validator is None:
             message = "is not allowed here"
+        elif e.validator == "anyOf" and e.schema.get("description"):
+            message = e.schema["description"]
         elif e.validator == "pattern" and e.schema.get("description"):
             message = f"{e.instance!r} is not valid. {e.schema['description']}"
         problems.append(Problem("structure", _join(*e.absolute_path), message))
@@ -420,6 +422,13 @@ def check_log(log, packs):
         report(f"measurements.{i}.at", check_time(m["at"]))
         report(f"measurements.{i}.value", check_number(m["value"], m["dimension"]))
 
+    meanings = {}
+    for alias, exercise in log.get("aliases", {}).items():
+        lookup("exercises", exercise, f"aliases.{alias}")
+        other = meanings.setdefault(spoken(alias), exercise)
+        if other != exercise:
+            report(f"aliases.{alias}", ("ambiguous_name", f"{spoken(alias)!r} also means {other}"))
+
     ids = set()
     for i, session in enumerate(log.get("sessions", [])):
         where = f"sessions.{i}"
@@ -427,6 +436,12 @@ def check_log(log, packs):
             report(f"{where}.id", ("duplicate_session", f"{session['id']!r} is used by an earlier session"))
         ids.add(session["id"])
         report(f"{where}.start", check_time(session["start"]))
+        for j, sensor in enumerate(session.get("sensors", [])):
+            for key in ("average", "max"):
+                if key in sensor:
+                    report(f"{where}.sensors.{j}.{key}", check_number(sensor[key], sensor["dimension"]))
+            if sensor.get("average", 0) > sensor.get("max", float("inf")):
+                report(f"{where}.sensors.{j}", ("range", "the average is higher than the max"))
         for j, entry in enumerate(session.get("entries", [])):
             check_entry(entry, f"{where}.entries.{j}")
     return problems

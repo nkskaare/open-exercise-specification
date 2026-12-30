@@ -6,7 +6,7 @@
 # signed: whether negative values are allowed (default false).
 # numeric: false for dimensions whose values are names, not numbers (default true).
 dimensions:
-  duration:
+  time:
     adds_up: true
     units: {s: {factor: 1}, min: {factor: 60}, h: {factor: 3600}}
   distance:

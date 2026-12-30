@@ -1,0 +1,5 @@
+# expect: ambiguous_name
+# says: 'leg push' also means core/leg_press
+version: "0.1"
+packs: [core@0.1]
+aliases: {leg push: core/leg_press, Leg-Push: core/back_squat}

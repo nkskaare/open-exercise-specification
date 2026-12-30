@@ -1,0 +1,5 @@
+# expect: unknown_exercise
+# says: unknown exercise core/nope
+version: "0.1"
+packs: [core@0.1]
+aliases: {pec deck: core/nope}

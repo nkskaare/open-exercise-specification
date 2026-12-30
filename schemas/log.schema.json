@@ -15,6 +15,16 @@
       },
       "description": "Pinned packs. When a spoken name fits several, the first one listed wins."
     },
+    "aliases": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/text"
+      },
+      "additionalProperties": {
+        "$ref": "common.schema.json#/$defs/full_id"
+      },
+      "description": "The user's own spoken names for exercises, each with a full ID. Checked before the packs."
+    },
     "measurements": {
       "type": "array",
       "items": {
@@ -85,6 +95,9 @@
         "effort": {
           "$ref": "common.schema.json#/$defs/effort"
         },
+        "notes": {
+          "$ref": "common.schema.json#/$defs/text"
+        },
         "sensors": {
           "type": "array",
           "items": {
@@ -98,13 +111,36 @@
               },
               "file": {
                 "$ref": "common.schema.json#/$defs/text"
+              },
+              "average": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
               }
             },
             "required": [
-              "dimension",
-              "file"
+              "dimension"
             ],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "anyOf": [
+              {
+                "required": [
+                  "file"
+                ]
+              },
+              {
+                "required": [
+                  "average"
+                ]
+              },
+              {
+                "required": [
+                  "max"
+                ]
+              }
+            ],
+            "description": "Needs a file, an average or a max."
           }
         },
         "entries": {
@@ -166,6 +202,17 @@
               "$ref": "#/$defs/set"
             },
             "minItems": 1
+          },
+          "effort": {
+            "$ref": "common.schema.json#/$defs/effort"
+          },
+          "rest": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Typical rest between sets, in seconds."
+          },
+          "notes": {
+            "$ref": "common.schema.json#/$defs/text"
           }
         },
         "required": [

@@ -1,0 +1,11 @@
+# expect: structure
+# says: -90 is less than the minimum of 0
+version: "0.1"
+packs: [core@0.1]
+sessions:
+  - id: a
+    start: "2026-12-29"
+    entries:
+      - exercise: core/plank
+        sets: [{}]
+        rest: -90

@@ -33,7 +33,7 @@ An AI can turn speech into this. Checking it takes no AI: a validator either acc
 | **Log** | What you did. Facts only | [`examples/log.yaml`](examples/log.yaml) |
 | **Analytics** | What you make of it: weights, points, merged duplicates | [`examples/analytics.yaml`](examples/analytics.yaml) |
 
-- **Any sport.** The format knows no sports. It fixes only what can be measured (`mass`, `duration`, `heart_rate` and so on) and which body parts can be trained. Packs define the rest.
+- **Any sport.** The format knows no sports. It fixes only what can be measured (`mass`, `time`, `heart_rate` and so on) and which body parts can be trained. Packs define the rest.
 - **Your history stays put.** Each log names the pack versions it uses, and a published version never changes. To upgrade a pack, start a new log.
 - **Your own definitions.** Put them in a pack called `my`, such as your gym's colours: [`examples/my.yaml`](examples/my.yaml).
 
@@ -70,10 +70,10 @@ The packs in this repo are always available. List your own pack among the files,
 
 Read [`SPEC.md`](SPEC.md) and the packs the log uses. Then:
 
-1. Find each exercise by its ID or `say.words`, going through the log's `packs` in order. The first pack with a match wins.
-2. Write its full ID, such as `core/pull_up`. Never invent an exercise, field, level or label value. If nothing matches, ask.
+1. Find each exercise in the log's `aliases`. If it is not there, look for its ID or `say.words`, going through `packs` in order. The first pack with a match wins.
+2. Write its full ID, such as `core/pull_up`. Never invent an exercise, field, level or label value. If nothing matches, ask, and save the answer in `aliases`.
 3. Convert every number to the stored unit: kilograms, metres, seconds. A 20 mm edge is `0.02`, and 27:30 is `1650`.
-4. Keep the original words in `heard`.
+4. Keep the original words in `heard`. Remarks that fit no field, such as "my knee hurt", go in `notes`.
 5. Leave out what was not said. Every field in a set is optional, so do not guess. If the time of day is unknown, `start` is only the date. For "a few" or "some", ask how many.
 6. Quote `version`, timestamps and levels such as `"5"`.
 7. Run the validator, and fix what it reports.

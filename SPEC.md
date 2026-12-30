@@ -20,7 +20,7 @@ Parts marked **Provisional** are implemented as described but not yet confirmed.
 | Part | Holds | Recognised by the key |
 |---|---|---|
 | Pack | Exercises and scales | `pack` |
-| Log | Sessions and measurements: what was done | `sessions` or `measurements` |
+| Log | Sessions and measurements: what was done | `sessions`, `measurements` or `packs` |
 | Analytics | Weights, formulas, points, merged duplicates | `points`, `metrics` or `same_exercise` |
 
 In a pack, `version` is the pack's own version. In a log or analytics file, it is the version of this specification.
@@ -43,7 +43,7 @@ Defined by the spec, not by packs, so sports stay comparable.
 
 | Dimension | Stored as | Adds up across sets? | Other accepted input units |
 |---|---|---|---|
-| `duration` | seconds | yes | min, h |
+| `time` | seconds, how long something lasts | yes | min, h |
 | `distance` | metres moved | yes | km, mi, yd, ft |
 | `elevation` | metres climbed vertically | yes | ft |
 | `length` | metres, size of something (edge depth, box height) | no | cm, mm, in, ft |
@@ -78,6 +78,7 @@ The choice of biomarkers is **provisional**.
 A dimension is a unit plus a meaning the engine needs:
 
 - `distance` and `length` share a unit but not a meaning: two 20 mm hangs do not make 40 mm.
+- `time` is always an amount of time, never a time of day.
 - `elevation` is the vertical part of movement. A static height, such as a box, is a `length`.
 - `heart_rate` is physically a frequency, but it is how the body responds, not what the person does. `temperature` and `body_temperature` are split for the same reason.
 - `speed` is for values read directly, such as a treadmill setting or top speed.
@@ -184,7 +185,7 @@ Any name is allowed except `side`, which is reserved. Packs in this repo use the
 | `reps` | `count` | Repetitions |
 | `load` | `mass` | The weight being moved. Say in `description` what it includes |
 | `added_load` | `mass` | On top of body weight. Negative when assisted |
-| `duration` | `duration` | How long it took |
+| `duration` | `time` | How long it took |
 | `distance` | `distance` | How far |
 | `elevation_gain` | `elevation` | Metres climbed |
 | `cadence` | `frequency` | Steps, strokes or turns per minute |
@@ -218,6 +219,7 @@ sessions:
     place: my gym
     body_mass: 75
     effort: 7
+    notes: Slept badly.
     sensors:
       - {dimension: heart_rate, source: garmin, file: session.fit}
     entries:
@@ -238,14 +240,21 @@ See [`examples/log.yaml`](examples/log.yaml) for a longer one.
 
 Once a log has sessions, the versions it pins never change. To use a new version of a pack, start a new log. Packs may be added to a log, since that changes nothing already in it.
 
+**Aliases (provisional).** `aliases` holds the user's own names for exercises, each with a full ID: `{pec deck: my/chest_fly}`. They only help interpret speech, so they may change at any time. This is where a remembered answer goes.
+
 **Several logs.** A person may have any number of logs, and they may overlap in time. Together they are one history: measurements in one log also match sessions in another.
 
-**Session.** `id` (unique in the log) and `start` are required. `sport`, `place`, `duration`, `body_mass` (kg), `effort` (1 to 10), `sensors` and `entries` are optional. `body_mass` is per session because bodyweight volume needs it.
+**Session.** `id` (unique in the log) and `start` are required. `sport`, `place`, `duration`, `body_mass` (kg), `effort` (1 to 10), `notes`, `sensors` and `entries` are optional. `body_mass` is per session because bodyweight volume needs it.
 
 - **Provisional:** `start` may be only a date, `"2026-12-30"`, when the time is not known. Never make up a time. Measurements then match the session by day, and sessions on the same day are in the order they are listed.
 - **Provisional:** `duration` is the whole session in seconds, breaks included. It is separate from the `duration` of a set, and the two are never added together.
 
-**Entry.** Either an `exercise` with at least one set and optional `heard` and `tags`, or a `group` of entries. Groups hold supersets and circuits and can nest. Warm-up is a tag, not an exercise.
+**Entry.** Either an `exercise` with at least one set and optional `heard`, `tags`, `effort`, `rest` and `notes`, or a `group` of entries. Groups hold supersets and circuits and can nest. Warm-up is a tag, not an exercise.
+
+- **Provisional:** `effort` (1 to 10) is for the exercise as a whole, not for each set. An exercise that needs it per set can define a field for it.
+- **Provisional:** `rest` is the typical rest between sets, in seconds. It also suits intervals, where each interval is a set.
+
+**Notes.** `notes` is free text on a session or an entry, for what has no place of its own: "my knee hurt", "new shoes". `heard` holds the words an entry was made from, so a remark belongs in `notes` instead. Anything the format can hold as a value goes there, not in a note.
 
 The log has no way to say "a handful" or "some". Ask for a number, and an estimate is fine.
 
@@ -255,7 +264,7 @@ The log has no way to say "a handful" or "some". Ask for a number, and an estima
 - **Provisional:** a `level` value is a level of the field's default scale, or `{scale: ..., level: ...}` to use any other scale. Whether two scales can be compared is a question for analytics.
 - **Provisional:** `side` is optional on any set: `left`, `right` or `both`. With `both`, the numbers apply to each side: 10 reps with 12 kg means 10 left and 10 right, with 12 kg on each side.
 
-**Sensors.** Continuous recordings for a session, of any numeric dimension. `file` is relative to the log.
+**Sensors.** Continuous recordings for a session, of any numeric dimension. `file` is the recording, relative to the log. **Provisional:** `average` and `max` are for when the watch showed them but there is no file, as in "average pulse 150". At least one of the three is needed. If there is a file, it wins.
 
 **Measurements (provisional).** Single readings of any numeric dimension, with a timestamp. They sit outside sessions, so a morning reading fits, and are matched to sessions by time.
 
@@ -265,10 +274,11 @@ Except for a `start` with only a date, timestamps are ISO 8601 with a UTC offset
 
 Case, hyphens and underscores do not matter when comparing names.
 
-1. Go through the log's `packs` in order. The first pack with a match wins.
-2. An exercise matches if the words equal its ID or one of `say.words`, and `say.in` includes the session's sport or is left out.
-3. If two exercises in that pack match, the one that names the sport wins.
-4. If no pack has a match, ask, and remember the answer.
+1. If the words are one of the log's `aliases`, use that.
+2. Go through the log's `packs` in order. The first pack with a match wins.
+3. An exercise matches if the words equal its ID or one of `say.words`, and `say.in` includes the session's sport or is left out.
+4. If two exercises in that pack match, the one that names the sport wins.
+5. If no pack has a match, ask, and add the answer to `aliases`.
 
 So list packs from most to least personal: `my` first, then the sports, then `core`. With both `football` and `american_football` installed, the first one listed decides what a "game" of football is.
 
@@ -312,6 +322,8 @@ JSON Schemas in [`schemas/`](schemas) cover the structure. References between pa
 - A `roughly` range that runs backwards or maps a scale to itself
 - A log that uses a pack it does not pin, pins one twice, or pins a version that is not available
 - A pack version that is not add-only compared with the version before it, when both are available
+- An alias for an unknown exercise, or two aliases that sound the same but differ in meaning
+- A sensor with no file, average or max, or an average above its max
 - Two sessions in a log with the same `id`
 
 ## Open questions
@@ -321,7 +333,8 @@ JSON Schemas in [`schemas/`](schemas) cover the structure. References between pa
 3. Further dimensions. Adding one only needs a minor spec version. Renaming or splitting one breaks old logs.
 4. Formula syntax for derived metrics, and sample rate for sensor data.
 5. Rest days. A day without a session may be rest, or simply not logged. The log cannot tell the two apart.
-6. The export: contents and layout. It must bundle the definitions it uses and explain how each number was calculated.
+6. Goals. The export needs them for useful advice. They are not facts about what was done, so they belong in analytics rather than the log, but their form is undecided.
+7. The export: contents and layout. It must bundle the definitions it uses and explain how each number was calculated.
 
 ## Prior art
 

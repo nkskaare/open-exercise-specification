@@ -30,7 +30,7 @@ exercises:
     description: Hang from a small edge with straight arms. One set per hang.
     say: {words: [dead hang, fingerboard hang], in: [climbing]}
     fields:
-      duration: duration
+      duration: time
       added_load: mass
       edge_depth: {dimension: length, show_as: mm}
     trains: {primary: [finger_tendons, forearms]}

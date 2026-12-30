@@ -9,7 +9,7 @@ exercises:
   bog_swim:
     say: {words: [Bog-Swim, lap], in: [bog snorkelling]}
     fields:
-      duration: duration
+      duration: time
       trench: distance
       water: temperature
       murk: {dimension: level, scale: bog_snorkelling/murk}
@@ -17,4 +17,4 @@ exercises:
     trains: {primary: [quads, calves]}
   walking_lap:
     say: {words: [lap]}
-    fields: {duration: duration}
+    fields: {duration: time}

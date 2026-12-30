@@ -80,7 +80,7 @@ exercises:
     ('["4", "5"]', '["4", "6A"]', "scales.s.roughly"),
     (', roughly: {scale: climbing/french_boulder, map: {low: ["4", "5"]}}', "", "scales.s.roughly"),
     ("[won, lost]", "[won]", "exercises.a.fields.r"),
-    ("{reps: count, s:", "{reps: duration, s:", "exercises.a.fields.reps"),
+    ("{reps: count, s:", "{reps: time, s:", "exercises.a.fields.reps"),
     ("{reps: count, s:", "{s:", "exercises.a.fields.reps"),
     ("scale: x/s", "scale: climbing/french_route", "exercises.a.fields.s"),
     ("    family: x/base\n", "", "exercises.a.family"),

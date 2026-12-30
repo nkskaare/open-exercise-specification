@@ -5,7 +5,7 @@ version: "0.1"
 exercises:
   match:
     say: {words: [game], in: [football]}
-    fields: {duration: duration}
+    fields: {duration: time}
   small_game:
     say: {words: [Game], in: [futsal, football]}
-    fields: {duration: duration}
+    fields: {duration: time}

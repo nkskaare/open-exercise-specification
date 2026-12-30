@@ -1,5 +1,6 @@
 version: "0.1"
 packs: [my@0.1, x_country_skiing@0.1, climbing@0.1, running@0.1, football@0.1, core@0.1]
+aliases: {quad machine: core/leg_extension}
 measurements:
   - {at: "2026-12-30T06:30:00+01:00", dimension: heart_rate_variability, value: 62, source: watch}
   - {at: "2026-12-30T07:29:00+01:00", dimension: lactate, value: 4.2, source: finger prick}
@@ -28,6 +29,9 @@ sessions:
     entries:
       - exercise: core/leg_extension
         heard: "leg extensions, 35 kilos, 10 reps, 2 sets"
+        effort: 8
+        rest: 90
+        notes: Left knee felt stiff.
         sets: [{reps: 10, load: 35}, {reps: 10, load: 35}]
       - exercise: core/pull_up
         heard: "8 pull-ups with 20 kilos of assistance"
@@ -59,6 +63,9 @@ sessions:
   - id: "2026-12-30-run"
     start: "2026-12-30T07:00:00+01:00"
     sport: running
+    notes: Icy, so I took it easy downhill.
+    sensors:
+      - {dimension: heart_rate, source: watch, average: 150, max: 172}
     entries:
       - exercise: running/run
         sets: [{distance: 5000, duration: 1650, elevation_gain: 60, cadence: 168}]

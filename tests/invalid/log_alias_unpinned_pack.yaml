@@ -1,0 +1,5 @@
+# expect: unpinned_pack
+# says: climbing is not listed
+version: "0.1"
+packs: [core@0.1]
+aliases: {wall: climbing/boulder}

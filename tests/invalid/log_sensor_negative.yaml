@@ -1,0 +1,8 @@
+# expect: negative
+# says: heart_rate cannot be negative
+version: "0.1"
+packs: [core@0.1]
+sessions:
+  - id: a
+    start: "2026-12-29"
+    sensors: [{dimension: heart_rate, average: -150}]

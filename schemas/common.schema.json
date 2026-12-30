@@ -38,7 +38,7 @@
     },
     "numeric_dimension": {
       "enum": [
-        "duration",
+        "time",
         "distance",
         "elevation",
         "length",
@@ -62,7 +62,7 @@
     },
     "dimension": {
       "enum": [
-        "duration",
+        "time",
         "distance",
         "elevation",
         "length",
