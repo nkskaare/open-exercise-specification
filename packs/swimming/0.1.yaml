@@ -1,0 +1,65 @@
+pack: swimming
+version: "0.1"
+description: >-
+  Swimming in a pool or in open water. Use one set per repeat, so ten times 100 metres is ten sets.
+  Duration is time spent swimming, and time at the wall goes in the set's rest.
+exercises:
+  swim:
+    description: "Swimming in any stroke, in a mix of strokes, or when the stroke is not known."
+    say: {words: [swimming, laps, lengths], in: [swimming, triathlon]}
+    fields: {distance: distance, duration: time, strokes: count, cadence: frequency, pool_length: length}
+    trains: {primary: [lats, front_shoulders], secondary: [triceps, upper_back, chest, abs, quads, glutes]}
+  freestyle:
+    description: "Face down, pulling with one arm at a time over the water, with a flutter kick. Also called front crawl."
+    say: {words: [free, front crawl, crawl], in: [swimming, triathlon]}
+    family: swimming/swim
+    fields: {distance: distance, duration: time, strokes: count, cadence: frequency, pool_length: length}
+    trains: {primary: [lats, front_shoulders], secondary: [triceps, upper_back, chest, abs, glutes]}
+  backstroke:
+    description: "On the back, pulling with one arm at a time, with a flutter kick."
+    say: {words: [back crawl], in: [swimming, triathlon]}
+    family: swimming/swim
+    fields: {distance: distance, duration: time, strokes: count, cadence: frequency, pool_length: length}
+    trains: {primary: [lats, rear_shoulders], secondary: [upper_back, triceps, abs, quads, glutes]}
+  breaststroke:
+    description: "Face down, both arms sweep out and in together, followed by a frog kick."
+    say: {words: [breast stroke, breast], in: [swimming, triathlon]}
+    family: swimming/swim
+    fields: {distance: distance, duration: time, strokes: count, cadence: frequency, pool_length: length}
+    trains: {primary: [chest, lats, adductors], secondary: [front_shoulders, triceps, quads, glutes]}
+  butterfly:
+    description: "Face down, both arms swing forward over the water together, with a dolphin kick."
+    say: {words: [fly], in: [swimming, triathlon]}
+    family: swimming/swim
+    fields: {distance: distance, duration: time, strokes: count, cadence: frequency, pool_length: length}
+    trains: {primary: [lats, front_shoulders, chest], secondary: [triceps, upper_back, abs, lower_back, glutes]}
+  individual_medley:
+    description: "All four strokes in one swim, in the order butterfly, backstroke, breaststroke, freestyle."
+    say: {words: [IM, medley], in: [swimming, triathlon]}
+    family: swimming/swim
+    fields: {distance: distance, duration: time, strokes: count, cadence: frequency, pool_length: length}
+    trains: {primary: [lats, front_shoulders, chest], secondary: [triceps, upper_back, abs, adductors, quads, glutes]}
+  kick:
+    description: "Swimming with the legs only, often holding a board."
+    say: {words: [kicking, kick set, kickboard, legs only], in: [swimming, triathlon]}
+    family: swimming/swim
+    fields: {distance: distance, duration: time, pool_length: length}
+    trains: {primary: [quads, glutes, hip_flexors], secondary: [hamstrings, calves, abs]}
+  pull:
+    description: "Swimming with the arms only, often with a float between the legs."
+    say: {words: [pulling, pull set, pull buoy, arms only], in: [swimming, triathlon]}
+    family: swimming/swim
+    fields: {distance: distance, duration: time, strokes: count, cadence: frequency, pool_length: length}
+    trains: {primary: [lats, front_shoulders], secondary: [triceps, upper_back, chest]}
+  drill:
+    description: "Swimming to practise technique, such as with one arm or with closed fists. Say which drill in the notes."
+    say: {words: [drills, technique drill], in: [swimming, triathlon]}
+    family: swimming/swim
+    fields: {distance: distance, duration: time, pool_length: length}
+    trains: {primary: [lats, front_shoulders], secondary: [triceps, upper_back, abs]}
+  open_water_swim:
+    description: "Swimming in a lake, a river or the sea."
+    say: {words: [open water, open water swimming, sea swim, lake swim], in: [swimming, triathlon]}
+    family: swimming/swim
+    fields: {distance: distance, duration: time, strokes: count, cadence: frequency, water_temperature: temperature}
+    trains: {primary: [lats, front_shoulders], secondary: [triceps, upper_back, chest, abs, glutes]}
