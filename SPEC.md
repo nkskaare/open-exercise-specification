@@ -278,11 +278,10 @@ Once a log has sessions, the versions it pins never change. To use a new version
 **Session.** `id` (unique in the log) and `start` are required. `sport`, `place`, `duration`, `effort`, `notes`, `sensors` and `entries` are optional.
 
 - **Provisional:** `start` may be only a date, `"2026-12-30"`, when the time is not known. Never make up a time. Measurements then match the session by day, and sessions on the same day are in the order they are listed.
+- `effort` is one number for the whole session: how hard it got, not an average. A match with some all-out sprints can be a 5, although nobody is at max throughout. To track more detail, give your own exercise a field for it, such as reps left in the tank as a `count`.
 - **Provisional:** `duration` is the whole session in seconds, breaks included. It is separate from the `duration` of a set, and the two are never added together.
 
-**Entry.** Either an `exercise` with at least one set and optional `heard`, `tags`, `effort` and `notes`, or a `group` of entries. Groups hold supersets and circuits and can nest. Warm-up is a tag, not an exercise.
-
-- **Provisional:** `effort` is for the exercise as a whole, not for each set. An exercise that needs it per set can define a field for it.
+**Entry.** Either an `exercise` with at least one set and optional `heard`, `tags` and `notes`, or a `group` of entries. Groups hold supersets and circuits and can nest. Warm-up is a tag, not an exercise.
 
 **Notes.** `notes` is free text on a session or an entry, for what has no place of its own: "my knee hurt", "new shoes". `heard` holds the words an entry was made from, so a remark belongs in `notes` instead. Anything the format can hold as a value goes there, not in a note.
 

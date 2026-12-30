@@ -65,8 +65,6 @@ export interface ExerciseEntry {
   exercise: string;
   heard?: string;
   tags?: string[];
-  /** 1 active rest, 2 easy, 3 medium, 4 hard, 5 max. */
-  effort?: Effort;
   notes?: string;
   sets: PerformedSet[];
 }

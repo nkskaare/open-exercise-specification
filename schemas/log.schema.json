@@ -199,9 +199,6 @@
             },
             "minItems": 1
           },
-          "effort": {
-            "$ref": "common.schema.json#/$defs/effort"
-          },
           "notes": {
             "$ref": "common.schema.json#/$defs/text"
           }

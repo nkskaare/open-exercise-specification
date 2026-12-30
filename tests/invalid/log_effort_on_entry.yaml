@@ -1,5 +1,5 @@
 # expect: structure
-# says: 0 is less than the minimum of 1
+# says: 'effort' was unexpected
 version: "0.1"
 packs: [core@0.1]
 sessions:
@@ -7,5 +7,5 @@ sessions:
     start: "2026-12-29"
     entries:
       - exercise: core/plank
+        effort: 4
         sets: [{}]
-        effort: 0
