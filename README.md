@@ -98,10 +98,11 @@ Read [`SPEC.md`](SPEC.md) and the packs the log uses. Then:
 1. Find each exercise in the log's `aliases`. If it is not there, look for its ID or `say.words`, going through `packs` in order. The first pack with a match wins.
 2. Write its full ID, such as `core/pull_up`. Never invent an exercise, field, level or label value. If nothing matches, ask, and save the answer in `aliases`.
 3. Convert every number to the stored unit: kilograms, metres, seconds. A 20 mm edge is `0.02`, and 27:30 is `1650`.
-4. Keep the original words in `heard`. Remarks that fit no field, such as "my knee hurt", go in `notes`.
-5. Leave out what was not said. Every field in a set is optional, so do not guess. If the time of day is unknown, `start` is only the date. For "a few" or "some", ask how many.
-6. Quote `version`, timestamps and levels such as `"5"`.
-7. Run the validator, and fix what it reports.
+4. Put rest on the set it follows, in seconds. "90 seconds between sets" goes on every set but the last.
+5. Keep the original words in `heard`. Remarks that fit no field, such as "my knee hurt", go in `notes`.
+6. Leave out what was not said. Every field in a set is optional, so do not guess. If the time of day is unknown, `start` is only the date. For "a few" or "some", ask how many.
+7. Quote `version`, timestamps and levels such as `"5"`.
+8. Run the validator, and fix what it reports.
 
 To read a log, look up each exercise in the pack version its log names. Values are always in the stored unit. Check [which dimensions add up](SPEC.md#dimensions) before summing.
 

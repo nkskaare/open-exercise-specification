@@ -1,0 +1,8 @@
+# expect: yaml
+# says: invisible character U+0007
+version: "0.1"
+packs: [core@0.1]
+sessions:
+  - id: a
+    start: "2026-12-29"
+    notes: "windy"

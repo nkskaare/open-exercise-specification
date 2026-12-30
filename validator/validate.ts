@@ -16,7 +16,7 @@ export interface Problem { code: string; where: string; message: string }
 export type Kind = "pack" | "log" | "analytics";
 
 const DIMENSIONS = vocabulary.dimensions;
-const RESERVED_FIELDS = new Set(["side"]);
+const RESERVED_FIELDS = new Set(["side", "rest"]);
 
 type Dict<T> = Record<string, T>;
 /** Own properties only, so that names such as "constructor" are safe. */
@@ -41,28 +41,37 @@ const AMBIGUOUS = new RegExp("^(?:" + [
   "[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}(?:[t\\s].*)?", // timestamps
 ].join("|") + ")$", "i");
 
+/** Invisible characters that parsers refuse, or treat differently. */
+const INVISIBLE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u2028\u2029\ufffe\uffff]|(?<!^)\ufeff/;
+
 class YamlProblem extends Error {
   constructor(readonly code: string, readonly node: unknown, message: string) { super(message); }
 }
 
-function construct(node: Node | null): unknown {
+function construct(node: Node | null, inBrackets = false): unknown {
   if (node === null) return null;
-  if (isSeq(node)) return node.items.map((item) => construct(item as Node | null));
+  if (isSeq(node)) return node.items.map((item) => construct(item as Node | null, inBrackets || node.flow));
   if (isMap(node)) {
     const result: Dict<unknown> = Object.create(null);
+    const flow = inBrackets || node.flow;
     for (const pair of node.items) {
       const keyNode = pair.key as Node | null;
-      const key = construct(keyNode);
+      const key = construct(keyNode, flow);
       if (typeof key !== "string") throw new YamlProblem("type", keyNode ?? node, `key ${show(key)} must be text; quote it`);
       if (key === "<<") throw new YamlProblem("alias", keyNode, "merge keys are not allowed; write it out in full");
       if (Object.hasOwn(result, key)) throw new YamlProblem("duplicate_key", keyNode, `key ${show(key)} appears twice`);
-      result[key] = construct(pair.value as Node | null);
+      result[key] = construct(pair.value as Node | null, flow);
     }
     return result;
   }
   if (!isScalar(node)) throw new YamlProblem("yaml", node, "unexpected content");
   if (node.type === "PLAIN") {
     const source = node.source ?? "";
+    // Valid YAML 1.2, but not every parser accepts it.
+    if (source.includes("\t")) throw new YamlProblem("yaml", node, "found character '\\t' in unquoted text; quote it");
+    if (inBrackets && /^:|\?/.test(source)) {
+      throw new YamlProblem("yaml", node, `found '${source.startsWith(":") ? ":" : "?"}' in unquoted text inside brackets; quote it`);
+    }
     if (AMBIGUOUS.test(source)) {
       throw new YamlProblem("quote", node, `${source} means different things to different YAML parsers; ` +
         "quote it if it is text, or write it as a plain decimal number");
@@ -76,6 +85,11 @@ function construct(node: Node | null): unknown {
 export function load(text: string): { data: unknown; problems: Problem[] } {
   const lines = new LineCounter();
   const line = (offset: number) => `line ${lines.linePos(offset).line}`;
+  const invisible = INVISIBLE.exec(text);
+  if (invisible) {
+    const code = invisible[0].charCodeAt(0).toString(16).toUpperCase().padStart(4, "0");
+    return { data: null, problems: [{ code: "yaml", where: `line ${text.slice(0, invisible.index).split("\n").length}`, message: `invisible character U+${code} is not allowed` }] };
+  }
   const document = parseDocument(text, { version: "1.2", schema: "core", uniqueKeys: false, lineCounter: lines, prettyErrors: false });
   const error = document.errors[0] ?? document.warnings[0];
   if (error) return { data: null, problems: [{ code: "yaml", where: line(error.pos[0]), message: error.message }] };

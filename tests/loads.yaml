@@ -8,3 +8,4 @@
 - {exercise: core/lat_pulldown, body_mass: null, set: {reps: 5, load: 60}, load: 60}
 - {exercise: core/lat_pulldown, body_mass: 80, set: {reps: 5}, load: null}
 - {exercise: running/run, body_mass: 80, set: {distance: 5000}, load: null}
+- {exercise: core/lunge, body_mass: 80, set: {reps: 10, load: 20}, load: 20}

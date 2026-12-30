@@ -1,0 +1,8 @@
+# expect: yaml
+# says: '?'
+version: "0.1"
+packs: [core@0.1]
+sessions:
+  - id: a
+    start: "2026-12-29"
+    entries: [{exercise: core/plank, tags: [done?], sets: [{}]}]

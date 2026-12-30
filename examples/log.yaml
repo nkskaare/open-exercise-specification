@@ -31,9 +31,8 @@ sessions:
       - exercise: core/leg_extension
         heard: "leg extensions, 35 kilos, 10 reps, 2 sets"
         effort: 8
-        rest: 90
         notes: Left knee felt stiff.
-        sets: [{reps: 10, load: 35}, {reps: 10, load: 35}]
+        sets: [{reps: 10, load: 35, rest: 90}, {reps: 10, load: 35}]
       - exercise: core/pull_up
         heard: "8 pull-ups with 20 kilos of assistance"
         sets: [{reps: 8, added_load: -20}]

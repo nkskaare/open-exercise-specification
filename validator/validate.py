@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCHEMAS = ROOT / "schemas"
 VOCABULARY = yaml.safe_load((SCHEMAS / "vocabulary.yaml").read_text(encoding="utf-8"))
 DIMENSIONS = VOCABULARY["dimensions"]
-RESERVED_FIELDS = {"side"}
+RESERVED_FIELDS = {"side", "rest"}
 
 
 @dataclass(frozen=True)
@@ -61,6 +61,10 @@ AMBIGUOUS = re.compile(
 )
 
 
+# Invisible characters that parsers refuse, or treat differently.
+INVISIBLE = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u2028\u2029\ufffe\uffff]|(?<!^)\ufeff")
+
+
 class Loader(yaml.SafeLoader):
     def compose_node(self, parent, index):
         event = self.peek_event()
@@ -70,6 +74,8 @@ class Loader(yaml.SafeLoader):
 
     def construct_object(self, node, deep=False):
         if isinstance(node, yaml.ScalarNode) and node.style is None:
+            if node.value == "-":  # PyYAML lets this through as text
+                raise YamlProblem("yaml", node.start_mark, "a lone - is not allowed within flow collections; quote it")
             if AMBIGUOUS.match(node.value):
                 raise YamlProblem("quote", node.start_mark, f"{node.value} means different things to different YAML parsers; "
                                   "quote it if it is text, or write it as a plain decimal number")
@@ -102,6 +108,9 @@ Loader.add_constructor("tag:yaml.org,2002:merge", lambda loader, node: node.valu
 
 def load(text):
     """Return (data, problems)."""
+    if found := INVISIBLE.search(text):
+        line = text.count("\n", 0, found.start()) + 1
+        return None, [Problem("yaml", f"line {line}", f"invisible character U+{ord(found[0]):04X} is not allowed")]
     try:
         return yaml.load(text, Loader), []
     except YamlProblem as e:

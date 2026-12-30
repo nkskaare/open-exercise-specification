@@ -35,6 +35,8 @@ Files must mean the same to every YAML parser, so:
 - Quote words that some parsers read as true or false: `yes`, `no`, `on`, `off`, `y`, `n`.
 - Write numbers as plain decimals. `27:30`, `1e3`, `010`, `-.5` and `1_000` are rejected. Some parsers silently read `27:30` as 1650.
 - Quote a lone `=`, which has a special meaning to some parsers.
+- Quote text that contains a tab. Inside brackets, also quote text that contains `?` or starts with `:`.
+- Control characters other than tabs and line breaks are not allowed.
 - A key may appear only once in a mapping.
 - Anchors, aliases and merge keys (`&`, `*`, `<<`) are not allowed. They would bring inheritance back.
 
@@ -184,6 +186,7 @@ push_up:
 `bodyweight` lets analytics compare bodyweight and weighted exercises by [load](#load). It is an estimate, set by the pack's author.
 
 - Leave it out where one number means little, such as climbing or running.
+- Leave it out for standing leg exercises too. Nobody counts body weight in a squat, so a squat, lunge or calf raise has a `load`: the weight held or carried.
 - It is not inherited through `family`. Each exercise states its own. To use another value, define your own exercise with `family`.
 - An exercise with `bodyweight` cannot have a field called `load`, since the load would be ambiguous. Use `added_load`.
 
@@ -195,7 +198,7 @@ push_up:
 
 ### Field names
 
-Any name is allowed except `side`, which is reserved. Packs in this repo use these names, so that they measure alike. Using them is recommended, not required.
+Any name is allowed except `side` and `rest`, which are [reserved for sets](#log). Packs in this repo use these names, so that they measure alike. Using them is recommended, not required.
 
 | Name | Dimension | Meaning |
 |---|---|---|
@@ -266,10 +269,9 @@ Once a log has sessions, the versions it pins never change. To use a new version
 - **Provisional:** `start` may be only a date, `"2026-12-30"`, when the time is not known. Never make up a time. Measurements then match the session by day, and sessions on the same day are in the order they are listed.
 - **Provisional:** `duration` is the whole session in seconds, breaks included. It is separate from the `duration` of a set, and the two are never added together.
 
-**Entry.** Either an `exercise` with at least one set and optional `heard`, `tags`, `effort`, `rest` and `notes`, or a `group` of entries. Groups hold supersets and circuits and can nest. Warm-up is a tag, not an exercise.
+**Entry.** Either an `exercise` with at least one set and optional `heard`, `tags`, `effort` and `notes`, or a `group` of entries. Groups hold supersets and circuits and can nest. Warm-up is a tag, not an exercise.
 
 - **Provisional:** `effort` (1 to 10) is for the exercise as a whole, not for each set. An exercise that needs it per set can define a field for it.
-- **Provisional:** `rest` is the typical rest between sets, in seconds. It also suits intervals, where each interval is a set.
 
 **Notes.** `notes` is free text on a session or an entry, for what has no place of its own: "my knee hurt", "new shoes". `heard` holds the words an entry was made from, so a remark belongs in `notes` instead. Anything the format can hold as a value goes there, not in a note.
 
@@ -280,6 +282,7 @@ The log has no way to say "a handful" or "some". Ask for a number, and an estima
 - Values are always in the stored unit of their dimension. Input is converted first, and the original phrase stays in `heard`. A range, such as 4 to 5 metres, becomes its midpoint (**provisional**).
 - **Provisional:** a `level` value is a level of the field's default scale, or `{scale: ..., level: ...}` to use any other scale. Whether two scales can be compared is a question for analytics.
 - **Provisional:** `side` is optional on any set: `left`, `right` or `both`. With `both`, the numbers apply to each side: 10 reps with 12 kg means 10 left and 10 right, with 12 kg on each side.
+- `rest` is optional on any set: the rest after it, in seconds. It also suits intervals, where each interval is a set. "90 seconds between sets" goes on every set but the last.
 
 **Sensors.** Continuous recordings for a session, of any numeric dimension. `file` is the recording, relative to the log. **Provisional:** `average` and `max` are for when the watch showed them but there is no file, as in "average pulse 150". At least one of the three is needed. If there is a file, it wins.
 
@@ -349,7 +352,7 @@ JSON Schemas in [`schemas/`](schemas) cover the structure. References between pa
 - An `effort` outside 1 to 10, and timestamps that are not real times
 - A `family` that is missing, points to itself, or points to an exercise that has a family
 - A body part listed as both primary and secondary
-- A field called `side`
+- A field called `side` or `rest`
 - A `bodyweight` that is not above 0 and at most 1, or one on an exercise with a field called `load`
 - Within one pack, a spoken name that means two things in the same sport. A name that applies in a stated sport and one that applies anywhere do not clash, because the first wins
 - A `roughly` range that runs backwards or maps a scale to itself

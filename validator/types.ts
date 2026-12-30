@@ -55,7 +55,7 @@ export interface Pack {
 /** A number, a label, a level of the default scale, or a level of a stated scale. */
 export type Value = number | string | { scale: string; level: string };
 
-/** Field values by name. `side` is reserved, and holds a Side. */
+/** Field values by name. Two are reserved: `side` holds a Side, and `rest` the seconds of rest after the set. */
 export type PerformedSet = Record<string, Value>;
 
 export interface ExerciseEntry {
@@ -63,8 +63,6 @@ export interface ExerciseEntry {
   heard?: string;
   tags?: string[];
   effort?: number;
-  /** Seconds. */
-  rest?: number;
   notes?: string;
   sets: PerformedSet[];
 }

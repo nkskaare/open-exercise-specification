@@ -126,10 +126,10 @@ exercises:
     fields: {reps: count, load: mass}
     trains: {primary: [quads], secondary: [glutes, adductors, upper_back, abs]}
   lunge:
-    description: Step forward, lower the back knee towards the floor, and return.
+    description: Step forward, lower the back knee towards the floor, and return. Load is the weight held or carried, without body weight.
     link: https://wger.de/en/exercise/984/view/
     say: {words: [lunges]}
-    fields: {reps: count, added_load: mass}
+    fields: {reps: count, load: mass}
     trains: {primary: [quads, glutes], secondary: [adductors, hamstrings]}
   leg_press:
     description: Seated in a machine, push a weighted platform away with the feet.
@@ -166,11 +166,10 @@ exercises:
     fields: {reps: count, load: mass}
     trains: {primary: [glutes], secondary: [hamstrings]}
   calf_raise:
-    description: Rise onto the toes and lower again.
+    description: Rise onto the toes and lower again. Load is the weight held or carried, without body weight.
     link: https://wger.de/en/exercise/622/view/
     say: {words: [calf raises]}
-    bodyweight: 1.0
-    fields: {reps: count, added_load: mass}
+    fields: {reps: count, load: mass}
     trains: {primary: [calves]}
 
   # Whole body and warm-up

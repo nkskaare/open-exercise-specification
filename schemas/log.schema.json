@@ -202,11 +202,6 @@
           "effort": {
             "$ref": "common.schema.json#/$defs/effort"
           },
-          "rest": {
-            "type": "number",
-            "minimum": 0,
-            "description": "Typical rest between sets, in seconds."
-          },
           "notes": {
             "$ref": "common.schema.json#/$defs/text"
           }
@@ -228,6 +223,11 @@
             "right",
             "both"
           ]
+        },
+        "rest": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Rest after this set, in seconds."
         }
       },
       "propertyNames": {

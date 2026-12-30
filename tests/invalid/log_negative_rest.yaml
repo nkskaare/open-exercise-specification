@@ -7,5 +7,4 @@ sessions:
     start: "2026-12-29"
     entries:
       - exercise: core/plank
-        sets: [{}]
-        rest: -90
+        sets: [{rest: -90}]

@@ -1,0 +1,7 @@
+# expect: reserved
+# says: 'rest' is reserved
+pack: test
+version: "0.1"
+exercises:
+  jump:
+    fields: {reps: count, rest: time}
