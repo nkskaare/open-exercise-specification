@@ -61,7 +61,7 @@ Defined by the spec, not by packs, so sports stay comparable.
 | `level` | position on an ordered scale | no | |
 | `label` | one of a list of values | no | |
 
-Biomarkers are dimensions too. They describe how the body responds, not what the person does:
+Biomarkers are dimensions too. They describe the state of the body, not what the person does:
 
 | Dimension | Stored as | Adds up across sets? | Other accepted input units |
 |---|---|---|---|
@@ -71,6 +71,7 @@ Biomarkers are dimensions too. They describe how the body responds, not what the
 | `glucose` | mmol/L | no | mg/dL |
 | `oxygen_saturation` | percent | no | |
 | `body_temperature` | degrees Celsius | no | F |
+| `body_mass` | kilograms | no | g, lb, st |
 
 The choice of biomarkers is **provisional**.
 
@@ -81,7 +82,7 @@ A dimension is a unit plus a meaning the engine needs:
 - `distance` and `length` share a unit but not a meaning: two 20 mm hangs do not make 40 mm.
 - `time` is always an amount of time, never a time of day.
 - `elevation` is the vertical part of movement. A static height, such as a box, is a `length`.
-- `heart_rate` is physically a frequency, but it is how the body responds, not what the person does. `temperature` and `body_temperature` are split for the same reason.
+- `heart_rate` is physically a frequency, but it is how the body responds, not what the person does. `temperature` and `body_temperature`, and `mass` and `body_mass`, are split for the same reason.
 - `speed` is for values read directly, such as a treadmill setting or top speed.
 - Stored units are SI except where nobody uses it.
 
@@ -140,7 +141,7 @@ A new version keeps everything the one before it defined. A changed meaning gets
 | New exercises, scales and fields | Every existing exercise, scale and field |
 | New levels, anywhere on a scale | Existing levels and their order |
 | New `values` on a label | Existing `values` |
-| `roughly` or `trains` where there was none, and new levels in `roughly` | Existing `roughly` ranges and `trains` |
+| `roughly`, `trains` or `bodyweight` where there was none, and new levels in `roughly` | Existing `roughly` ranges, `trains` and `bodyweight` |
 | `description`, `link`, `say` and `show_as` | A field's dimension and default scale, and `family` |
 
 `description` may be made clearer, but must not come to mean something else. No program can check that.
@@ -158,6 +159,7 @@ Versions are compared number by number, so `0.10` comes after `0.9`.
 | `say.words` | no | Extra spoken names. The ID with spaces always works |
 | `say.in` | no | Sports where the names, the ID included, apply. Left out means any |
 | `family` | no | Full ID of a base exercise, which has no family itself |
+| `bodyweight` | no | Share of body weight lifted, above 0 and up to 1. See [Bodyweight](#bodyweight) |
 | `trains` | no | `primary` and optional `secondary` body parts |
 
 `say` only helps interpret speech. It never restricts what can be logged where.
@@ -170,6 +172,20 @@ A field is a dimension name, or an object:
 | `scale` | required for `level`, otherwise not allowed | Full ID of the default scale |
 | `values` | required for `label`, otherwise not allowed | The allowed values |
 | `show_as` | optional | Unit to display, one of the dimension's units. Storage is unaffected |
+
+### Bodyweight
+
+```yaml
+push_up:
+  bodyweight: 0.65
+  fields: {reps: count, added_load: mass}
+```
+
+`bodyweight` lets analytics compare bodyweight and weighted exercises by [load](#load). It is an estimate, set by the pack's author.
+
+- Leave it out where one number means little, such as climbing or running.
+- It is not inherited through `family`. Each exercise states its own. To use another value, define your own exercise with `family`.
+- An exercise with `bodyweight` cannot have a field called `load`, since the load would be ambiguous. Use `added_load`.
 
 ### New field or new exercise?
 
@@ -245,7 +261,7 @@ Once a log has sessions, the versions it pins never change. To use a new version
 
 **Several logs.** A person may have any number of logs, and they may overlap in time. Together they are one history: measurements in one log also match sessions in another.
 
-**Session.** `id` (unique in the log) and `start` are required. `sport`, `place`, `duration`, `body_mass` (kg), `effort` (1 to 10), `notes`, `sensors` and `entries` are optional. `body_mass` is per session because bodyweight volume needs it.
+**Session.** `id` (unique in the log) and `start` are required. `sport`, `place`, `duration`, `effort` (1 to 10), `notes`, `sensors` and `entries` are optional.
 
 - **Provisional:** `start` may be only a date, `"2026-12-30"`, when the time is not known. Never make up a time. Measurements then match the session by day, and sessions on the same day are in the order they are listed.
 - **Provisional:** `duration` is the whole session in seconds, breaks included. It is separate from the `duration` of a set, and the two are never added together.
@@ -259,7 +275,7 @@ Once a log has sessions, the versions it pins never change. To use a new version
 
 The log has no way to say "a handful" or "some". Ask for a number, and an estimate is fine.
 
-**Set.** All fields are optional, and one left out is unknown, not zero. "Played football for an hour" is a valid log, and so is `{}`.
+**Set.** All fields are optional, and one left out is unknown, not zero, except `added_load` when working out [load](#load). "Played football for an hour" is a valid log, and so is `{}`.
 
 - Values are always in the stored unit of their dimension. Input is converted first, and the original phrase stays in `heard`. A range, such as 4 to 5 metres, becomes its midpoint (**provisional**).
 - **Provisional:** a `level` value is a level of the field's default scale, or `{scale: ..., level: ...}` to use any other scale. Whether two scales can be compared is a question for analytics.
@@ -268,6 +284,8 @@ The log has no way to say "a handful" or "some". Ask for a number, and an estima
 **Sensors.** Continuous recordings for a session, of any numeric dimension. `file` is the recording, relative to the log. **Provisional:** `average` and `max` are for when the watch showed them but there is no file, as in "average pulse 150". At least one of the three is needed. If there is a file, it wins.
 
 **Measurements (provisional).** Single readings of any numeric dimension, with a timestamp. They sit outside sessions, so a morning reading fits, and are matched to sessions by time.
+
+Body weight is a measurement of `body_mass`. Each session uses the latest reading at or before its start, from any of the person's logs. If `start` is only a date, that is the latest reading on or before that day.
 
 Except for a `start` with only a date, timestamps are ISO 8601 with a UTC offset: `"2026-12-30T06:30:00+01:00"`.
 
@@ -308,6 +326,19 @@ same_exercise:
 
 All numbers here are placeholders.
 
+### Load
+
+Load is derived, never logged. An exercise with `bodyweight` has:
+
+    load = body_mass * bodyweight + added_load
+
+- A missing `added_load` counts as 0. A negative one is assistance.
+- For someone weighing 80 kg, a pull-up is 80, with 10 kg added 90, with 20 kg of assistance 60, and a push-up is 52.
+- An exercise without `bodyweight` uses its `load` field as it is.
+- If no `body_mass` is known, the load of a bodyweight exercise is unknown. Say so, and do not guess. The reps still count.
+
+Similar load does not mean the same exercise. Analytics may compare the loads of a pull-up and a lat pulldown, and add up their volume per body part, but must not merge their history or records. Cable machines differ, and a pull-up needs more stabilising.
+
 ## Validation
 
 JSON Schemas in [`schemas/`](schemas) cover the structure. References between parts need code, which is in [`validator/`](validator), in Python and in TypeScript. A validator must reject:
@@ -319,6 +350,7 @@ JSON Schemas in [`schemas/`](schemas) cover the structure. References between pa
 - A `family` that is missing, points to itself, or points to an exercise that has a family
 - A body part listed as both primary and secondary
 - A field called `side`
+- A `bodyweight` that is not above 0 and at most 1, or one on an exercise with a field called `load`
 - Within one pack, a spoken name that means two things in the same sport. A name that applies in a stated sport and one that applies anywhere do not clash, because the first wins
 - A `roughly` range that runs backwards or maps a scale to itself
 - A log that uses a pack it does not pin, pins one twice, or pins a version that is not available

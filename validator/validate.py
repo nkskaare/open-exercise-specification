@@ -239,6 +239,9 @@ def check_pack(pack, packs):
                 report("unknown_unit", f"{at}.show_as",
                        f"{spec['show_as']!r} is not a unit of {spec['dimension']} ({', '.join(units) or 'it has none'})")
 
+        if "bodyweight" in exercise and "load" in exercise["fields"]:
+            report("ambiguous_load", f"{where}.fields.load", "an exercise with bodyweight cannot have a load field; use added_load")
+
         family = exercise.get("family")
         if family == f"{name}/{key}":
             report("family", f"{where}.family", "an exercise cannot be its own family")
@@ -313,6 +316,8 @@ def check_add_only(pack, packs):
         where = f"exercises.{key}"
         if before.get("family") != after.get("family"):
             report(f"{where}.family", "has changed")
+        if "bodyweight" in before and before["bodyweight"] != after.get("bodyweight"):
+            report(f"{where}.bodyweight", "has changed")
         if "trains" in before:
             parts = lambda e: [set(e.get("trains", {}).get(k, [])) for k in ("primary", "secondary")]
             if parts(before) != parts(after):
@@ -487,6 +492,18 @@ def check_analytics(analytics, packs):
             if not packs.find("exercises", exercise):
                 report("unknown_exercise", f"same_exercise.{i}", f"unknown exercise {exercise}")
     return problems
+
+
+def load_of(exercise, performed, body_mass=None):
+    """The load of one set in kilograms, or None if it is not known.
+
+    body_mass is the latest reading at or before the start of the session.
+    """
+    if "bodyweight" not in exercise:
+        return performed.get("load")
+    if body_mass is None:
+        return None
+    return body_mass * exercise["bodyweight"] + performed.get("added_load", 0)
 
 
 # --- Putting it together ----------------------------------------------------

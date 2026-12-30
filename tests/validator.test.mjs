@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { parse, stringify } from "yaml";
-import { load, packs, validate, vocabulary } from "../dist/validate.js";
+import { load, loadOf, packs, validate, vocabulary } from "../dist/validate.js";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const list = (folder) => readdirSync(new URL(`../${folder}/`, import.meta.url)).map((file) => `${folder}/${file}`);
@@ -42,6 +42,13 @@ for (const { from, to, where } of cases) {
     const results = validate({ before, after }, available);
     assert.deepEqual(results.before, []);
     assert.deepEqual(results.after.map((p) => [p.code, p.where]), where ? [["not_add_only", where]] : []);
+  });
+}
+
+for (const { exercise, body_mass, set, load: expected } of parse(read("tests/loads.yaml"))) {
+  test(`load: ${exercise} ${JSON.stringify(set)} at ${body_mass} kg`, () => {
+    const [pack, name] = exercise.split("/");
+    assert.equal(loadOf(parse(packs[`packs/${pack}/0.1.yaml`]).exercises[name], set, body_mass), expected);
   });
 }
 

@@ -9,6 +9,7 @@ before: |
     base: {fields: {reps: count}}
     a:
       family: x/base
+      bodyweight: 0.5
       fields: {reps: count, s: {dimension: level, scale: x/s}, r: {dimension: label, values: [won, lost]}}
       trains: {primary: [quads], secondary: [calves]}
 cases:
@@ -22,7 +23,7 @@ cases:
     to: '[drawn, lost, won]'
     where: null
   - from: '{fields: {reps: count}}'
-    to: '{link: https://example.org/b, say: {words: [b]}, fields: {reps: {dimension: count}, laps: count}, trains: {primary: [abs]}}'
+    to: '{link: https://example.org/b, say: {words: [b]}, fields: {reps: {dimension: count}, laps: count}, bodyweight: 1.0, trains: {primary: [abs]}}'
     where: null
   - from: '[low, high]'
     to: '[high, low]'
@@ -54,3 +55,6 @@ cases:
   - from: "  a:\n"
     to: "  b:\n"
     where: exercises.a
+  - from: 'bodyweight: 0.5'
+    to: 'bodyweight: 0.6'
+    where: exercises.a.bodyweight

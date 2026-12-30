@@ -29,6 +29,7 @@ exercises:
   finger_hang:
     description: Hang from a small edge with straight arms. One set per hang.
     say: {words: [dead hang, fingerboard hang], in: [climbing]}
+    bodyweight: 1.0
     fields:
       duration: time
       added_load: mass
@@ -38,6 +39,7 @@ exercises:
     description: Pull-up holding a small edge with the fingers.
     say: {words: [finger pull-up], in: [climbing]}
     family: core/pull_up
+    bodyweight: 1.0
     fields:
       reps: count
       added_load: mass

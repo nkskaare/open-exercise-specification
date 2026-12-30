@@ -57,7 +57,8 @@
         "lactate",
         "glucose",
         "oxygen_saturation",
-        "body_temperature"
+        "body_temperature",
+        "body_mass"
       ]
     },
     "dimension": {
@@ -83,7 +84,8 @@
         "lactate",
         "glucose",
         "oxygen_saturation",
-        "body_temperature"
+        "body_temperature",
+        "body_mass"
       ]
     },
     "body_part": {

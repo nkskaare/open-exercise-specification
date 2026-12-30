@@ -1,0 +1,8 @@
+# expect: structure
+# says: greater than the maximum of 1
+pack: test
+version: "0.1"
+exercises:
+  muscle_up:
+    bodyweight: 65
+    fields: {reps: count, added_load: mass}

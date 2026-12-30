@@ -56,7 +56,7 @@ dimensions:
     adds_up: false
     numeric: false
 
-  # Biomarkers: how the body responds, not what the person does.
+  # Biomarkers: the state of the body, not what the person does.
   heart_rate:
     adds_up: false
     units: {bpm: {factor: 1}}
@@ -76,6 +76,9 @@ dimensions:
     adds_up: false
     signed: true
     units: {C: {factor: 1}, F: {factor: 0.5555555555555556, offset: -17.77777777777778}}
+  body_mass:
+    adds_up: false
+    units: {kg: {factor: 1}, g: {factor: 0.001}, lb: {factor: 0.45359237}, st: {factor: 6.35029318}}
 
 body_parts:
   upper_body: [neck, traps, upper_back, lats, chest, front_shoulders, side_shoulders, rear_shoulders, rotator_cuff, biceps, triceps, forearms]

@@ -57,6 +57,7 @@ A file in `tests/invalid/` contains exactly one mistake. Its first two lines giv
 
 - Follow "New field or new exercise?" in `SPEC.md`, and use the field names recommended there.
 - `description` says what the movement is, for someone who has never seen it, and what `load` includes.
+- Set `bodyweight` when the person lifts a fairly fixed share of their own weight, and use `added_load`, not `load`.
 - `link` is optional. Read the page first: it must show the same movement, not just share the name. [wger](https://wger.de) and [free-exercise-db](https://github.com/yuhonas/free-exercise-db) are good sources.
 - `say.words` holds names people really say. The ID with spaces already works, so leave it out.
 - Set `say.in` when a word is ambiguous outside the sport, such as "problem" in climbing.

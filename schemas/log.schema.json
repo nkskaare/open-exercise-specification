@@ -88,10 +88,6 @@
         "place": {
           "$ref": "common.schema.json#/$defs/text"
         },
-        "body_mass": {
-          "type": "number",
-          "exclusiveMinimum": 0
-        },
         "effort": {
           "$ref": "common.schema.json#/$defs/effort"
         },

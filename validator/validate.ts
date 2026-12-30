@@ -5,7 +5,7 @@
 import { Ajv2020, type ErrorObject } from "ajv/dist/2020.js";
 import { isAlias, isMap, isScalar, isSeq, LineCounter, parseDocument, visit, type Node } from "yaml";
 import { packs as builtInPacks, schemas, vocabulary } from "./embedded.js";
-import type { Analytics, Entry, Exercise, Field, FieldObject, Log, Pack, Scale } from "./types.js";
+import type { Analytics, Entry, Exercise, Field, FieldObject, Log, Pack, PerformedSet, Scale } from "./types.js";
 
 export type * from "./types.js";
 export { vocabulary };
@@ -246,6 +246,10 @@ function checkPack(pack: Pack, available: Packs): Problem[] {
       }
     }
 
+    if (exercise.bodyweight !== undefined && Object.hasOwn(exercise.fields, "load")) {
+      report("ambiguous_load", `${where}.fields.load`, "an exercise with bodyweight cannot have a load field; use added_load");
+    }
+
     if (exercise.family === `${name}/${key}`) {
       report("family", `${where}.family`, "an exercise cannot be its own family");
     } else if (exercise.family !== undefined) {
@@ -325,6 +329,7 @@ function checkAddOnly(pack: Pack, available: Packs): Problem[] {
     if (!after) continue;
     const where = `exercises.${key}`;
     if (before.family !== after.family) report(`${where}.family`, "has changed");
+    if (before.bodyweight !== undefined && before.bodyweight !== after.bodyweight) report(`${where}.bodyweight`, "has changed");
     if (before.trains && !(sameItems(before.trains.primary, after.trains?.primary) &&
         sameItems(before.trains.secondary, after.trains?.secondary))) {
       report(`${where}.trains`, "has changed");
@@ -523,6 +528,17 @@ function checkAnalytics(analytics: Analytics, available: Packs): Problem[] {
     }
   });
   return problems;
+}
+
+/**
+ * The load of one set in kilograms, or null if it is not known. `bodyMass` is the
+ * latest reading at or before the start of the session.
+ */
+export function loadOf(exercise: Exercise, performed: PerformedSet, bodyMass?: number | null): number | null {
+  const mass = (field: string) => (typeof performed[field] === "number" ? performed[field] : null);
+  if (exercise.bodyweight === undefined) return mass("load");
+  if (bodyMass === undefined || bodyMass === null) return null;
+  return bodyMass * exercise.bodyweight + (mass("added_load") ?? 0);
 }
 
 // --- Putting it together ----------------------------------------------------

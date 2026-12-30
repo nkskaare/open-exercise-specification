@@ -1,0 +1,8 @@
+# expect: structure
+# says: 'body_mass' was unexpected
+version: "0.1"
+packs: []
+sessions:
+  - id: a
+    start: "2026-12-29"
+    body_mass: 80

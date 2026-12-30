@@ -74,6 +74,13 @@ def test_same_pack_twice():
     assert [p.code for p in results["b"]] == ["duplicate_pack"]
 
 
+@pytest.mark.parametrize("case", yaml.safe_load((ROOT / "tests" / "loads.yaml").read_text(encoding="utf-8")), ids=str)
+def test_load(case):
+    pack, exercise = case["exercise"].split("/")
+    definition = yaml.safe_load((ROOT / "packs" / pack / "0.1.yaml").read_text(encoding="utf-8"))["exercises"][exercise]
+    assert v.load_of(definition, case["set"], case["body_mass"]) == case["load"]
+
+
 def test_command_line(tmp_path, capsys):
     assert v.main([str(ROOT / "examples" / "analytics.yaml"), str(ROOT / "examples" / "my.yaml")]) == 0
     broken = tmp_path / "broken.yaml"

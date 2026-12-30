@@ -83,7 +83,7 @@ const { log } = validate({ log: text }, { ...packs, my: myPackText });
 for (const { where, message } of log) console.log(`${where}: ${message}`);
 ```
 
-`validate` takes YAML text by name and returns the problems by name, with an empty list for a valid file. Also exported: `load`, which parses a file, `vocabulary`, which has the units and conversion factors, `spoken`, which normalises a spoken name for comparison, and types such as `Log` and `Pack`.
+`validate` takes YAML text by name and returns the problems by name, with an empty list for a valid file. Also exported: `load`, which parses a file, `vocabulary`, which has the units and conversion factors, `spoken`, which normalises a spoken name for comparison, `loadOf`, which works out the [load](SPEC.md#load) of a set, and types such as `Log` and `Pack`.
 
 To write YAML that always passes the [quoting rules](SPEC.md#yaml-rules), use the `yaml` package like this:
 

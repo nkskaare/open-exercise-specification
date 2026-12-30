@@ -38,6 +38,8 @@ export interface Exercise {
   link?: string;
   say?: { words?: string[]; in?: string[] };
   family?: string;
+  /** Estimated share of body weight lifted, above 0 and up to 1. */
+  bodyweight?: number;
   fields: Record<string, Field>;
   trains?: { primary: string[]; secondary?: string[] };
 }
@@ -85,8 +87,6 @@ export interface Session {
   duration?: number;
   sport?: string;
   place?: string;
-  /** Kilograms. */
-  body_mass?: number;
   effort?: number;
   notes?: string;
   sensors?: Sensor[];

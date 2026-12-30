@@ -2,6 +2,7 @@ version: "0.1"
 packs: [my@0.1, x_country_skiing@0.1, climbing@0.1, running@0.1, football@0.1, core@0.1]
 aliases: {quad machine: core/leg_extension}
 measurements:
+  - {at: "2026-12-28T07:00:00+01:00", dimension: body_mass, value: 80, source: scale}
   - {at: "2026-12-30T06:30:00+01:00", dimension: heart_rate_variability, value: 62, source: watch}
   - {at: "2026-12-30T07:29:00+01:00", dimension: lactate, value: 4.2, source: finger prick}
 sessions:
@@ -43,7 +44,6 @@ sessions:
     start: "2026-12-29T17:30:00+01:00"
     sport: climbing
     place: my gym
-    body_mass: 75
     effort: 7
     sensors:
       - {dimension: heart_rate, source: garmin, file: session.fit}
