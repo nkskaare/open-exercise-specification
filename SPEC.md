@@ -240,9 +240,9 @@ See [`examples/log.yaml`](examples/log.yaml) for a longer one.
 
 **Packs.** Each session pins the packs it was logged with, as `pack@version`. It is always read with those versions, so installing or upgrading a pack never changes an old session. Entries store full IDs. The order matters when [resolving a spoken name](#resolving-a-spoken-name).
 
-**Entry.** Either an `exercise` with at least one set and optional `heard`, `tags` and `incomplete`, or a `group` of entries. Groups hold supersets and circuits and can nest. Warm-up is a tag, not an exercise.
+**Entry.** Either an `exercise` with at least one set and optional `heard` and `tags`, or a `group` of entries. Groups hold supersets and circuits and can nest. Warm-up is a tag, not an exercise.
 
-**Provisional:** `incomplete: true` says that more was done than the sets show, but not how much. "A handful of purple boulders" is one purple set, marked incomplete. The sets did happen, but analytics must treat their totals as a minimum.
+The log has no way to say "a handful" or "some". Ask for a number, and an estimate is fine.
 
 **Set.** All fields are optional, and one left out is unknown, not zero. "Played football for an hour" is a valid log, and so is `{}`.
 

@@ -17,10 +17,12 @@ sessions:
     sport: climbing
     entries:
       - exercise: climbing/boulder
-        heard: "a few greens to warm up"
+        heard: "three greens to warm up"
         tags: [warmup]
-        incomplete: true
-        sets: [{grade: {scale: my/my_gym, level: green}}]
+        sets:
+          - {grade: {scale: my/my_gym, level: green}}
+          - {grade: {scale: my/my_gym, level: green}}
+          - {grade: {scale: my/my_gym, level: green}}
   - id: "2026-12-28-strength"
     start: "2026-12-28T17:00:00+01:00"
     packs: [my@0.1, climbing@0.1, running@0.1, european_football@0.1, core@0.1]

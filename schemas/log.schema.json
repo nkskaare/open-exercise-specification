@@ -166,10 +166,6 @@
               "$ref": "#/$defs/set"
             },
             "minItems": 1
-          },
-          "incomplete": {
-            "type": "boolean",
-            "description": "More was done than the sets say, but not how much."
           }
         },
         "required": [

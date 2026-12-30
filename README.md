@@ -74,7 +74,7 @@ Read [`SPEC.md`](SPEC.md) and the packs the session uses. Then:
 2. Write its full ID, such as `core/pull_up`. Never invent an exercise, field, level or label value. If nothing matches, ask.
 3. Convert every number to the stored unit: kilograms, metres, seconds. A 20 mm edge is `0.02`, and 27:30 is `1650`.
 4. Keep the original words in `heard`.
-5. Leave out what was not said. Every field in a set is optional, so do not guess. If the time of day is unknown, `start` is only the date. For "a few" or "some", log one set and add `incomplete: true` to the entry.
+5. Leave out what was not said. Every field in a set is optional, so do not guess. If the time of day is unknown, `start` is only the date. For "a few" or "some", ask how many.
 6. Quote `version`, timestamps and levels such as `"5"`.
 7. Run the validator, and fix what it reports.
 
