@@ -207,7 +207,7 @@ Any name is allowed except `side`, `rest` and `end`, which are [reserved for set
 | `duration` | `time` | How long it took |
 | `distance` | `distance` | How far |
 | `elevation_gain` | `elevation` | Metres climbed |
-| `elevation_loss` | `elevation` | Metres descended, as a positive number |
+| `descent` | `elevation` | Metres descended, as a positive number |
 | `cadence` | `frequency` | Steps, strokes or turns per minute |
 | `attempts` | `count` | Tries, including the last |
 
