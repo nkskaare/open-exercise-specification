@@ -63,7 +63,7 @@ Defined by the spec, not by packs, so sports stay comparable.
 | `level` | position on an ordered scale | no | |
 | `label` | one of a list of values | no | |
 
-`effort` is how hard it felt, as a whole number:
+`effort` is a feeling, not a measurement, as a whole number:
 
 | Effort | Meaning |
 |---|---|
@@ -278,7 +278,7 @@ Once a log has sessions, the versions it pins never change. To use a new version
 **Session.** `id` (unique in the log) and `start` are required. `sport`, `place`, `duration`, `effort`, `notes`, `sensors` and `entries` are optional.
 
 - **Provisional:** `start` may be only a date, `"2026-12-30"`, when the time is not known. Never make up a time. Measurements then match the session by day, and sessions on the same day are in the order they are listed.
-- `effort` is one number for the whole session: how hard it got, not an average. A match with some all-out sprints can be a 5, although nobody is at max throughout. To track more detail, give your own exercise a field for it, such as reps left in the tank as a `count`.
+- `effort` is how hard the session felt overall. A match with some all-out sprints can be a 5, although nobody is at max throughout. How hard the body worked along the way comes from biomarkers such as heart rate, in `sensors` and `measurements`. Analytics should keep the two apart: a session that felt harder than the heart rate suggests is useful to know. To track more detail, give your own exercise a field for it, such as reps left in the tank as a `count`.
 - **Provisional:** `duration` is the whole session in seconds, breaks included. It is separate from the `duration` of a set, and the two are never added together.
 
 **Entry.** Either an `exercise` with at least one set and optional `heard`, `tags` and `notes`, or a `group` of entries. Groups hold supersets and circuits and can nest. Warm-up is a tag, not an exercise.
