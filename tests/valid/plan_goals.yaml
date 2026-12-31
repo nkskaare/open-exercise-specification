@@ -1,0 +1,9 @@
+# Goals of every kind. The same block may come twice, and blocks need not be available.
+plan: year
+version: "0.1"
+packs: [climbing@0.1]
+goals:
+  - {id: weight, day: 90, dimension: body_mass, target: {from: 74, to: 76}}
+  - {id: pulse, dimension: heart_rate, target: 50}
+  - {id: send, exercise: climbing/boulder, target: {grade: {from: "7A"}, result: send}}
+blocks: [base, rest_week, base]

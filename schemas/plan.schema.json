@@ -29,19 +29,33 @@
       "minimum": 1,
       "description": "Start again from day 1 after this many days."
     },
+    "goals": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/goal"
+      }
+    },
     "sessions": {
       "type": "array",
       "minItems": 1,
       "items": {
         "$ref": "#/$defs/session"
       }
+    },
+    "blocks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/id"
+      },
+      "description": "IDs of the plans this one is made of, in order. Instead of sessions."
     }
   },
   "required": [
     "plan",
     "version",
-    "packs",
-    "sessions"
+    "packs"
   ],
   "additionalProperties": false,
   "$defs": {
@@ -163,71 +177,7 @@
         "$ref": "common.schema.json#/$defs/id"
       },
       "additionalProperties": {
-        "type": [
-          "number",
-          "string",
-          "object"
-        ],
-        "if": {
-          "type": "object"
-        },
-        "then": {
-          "if": {
-            "required": [
-              "level"
-            ]
-          },
-          "then": {
-            "type": "object",
-            "properties": {
-              "scale": {
-                "$ref": "common.schema.json#/$defs/full_id"
-              },
-              "level": {
-                "$ref": "common.schema.json#/$defs/text"
-              }
-            },
-            "required": [
-              "scale",
-              "level"
-            ],
-            "additionalProperties": false
-          },
-          "else": {
-            "type": "object",
-            "properties": {
-              "scale": {
-                "$ref": "common.schema.json#/$defs/full_id"
-              },
-              "from": {
-                "type": [
-                  "number",
-                  "string"
-                ]
-              },
-              "to": {
-                "type": [
-                  "number",
-                  "string"
-                ]
-              }
-            },
-            "additionalProperties": false,
-            "anyOf": [
-              {
-                "required": [
-                  "from"
-                ]
-              },
-              {
-                "required": [
-                  "to"
-                ]
-              }
-            ],
-            "description": "Needs a from, a to, or both."
-          }
-        }
+        "$ref": "#/$defs/value"
       }
     },
     "seconds": {
@@ -265,6 +215,198 @@
         "type": "number",
         "minimum": 0
       }
+    },
+    "value": {
+      "type": [
+        "number",
+        "string",
+        "object"
+      ],
+      "if": {
+        "type": "object"
+      },
+      "then": {
+        "if": {
+          "required": [
+            "level"
+          ]
+        },
+        "then": {
+          "type": "object",
+          "properties": {
+            "scale": {
+              "$ref": "common.schema.json#/$defs/full_id"
+            },
+            "level": {
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "required": [
+            "scale",
+            "level"
+          ],
+          "additionalProperties": false
+        },
+        "else": {
+          "type": "object",
+          "properties": {
+            "scale": {
+              "$ref": "common.schema.json#/$defs/full_id"
+            },
+            "from": {
+              "type": [
+                "number",
+                "string"
+              ]
+            },
+            "to": {
+              "type": [
+                "number",
+                "string"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "anyOf": [
+            {
+              "required": [
+                "from"
+              ]
+            },
+            {
+              "required": [
+                "to"
+              ]
+            }
+          ],
+          "description": "Needs a from, a to, or both."
+        }
+      }
+    },
+    "goal": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "description": {
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "day": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Reach it by the end of this day. Day 1 is the first day of the plan."
+        },
+        "exercise": {
+          "$ref": "common.schema.json#/$defs/full_id"
+        },
+        "dimension": {
+          "$ref": "common.schema.json#/$defs/numeric_dimension"
+        },
+        "target": true
+      },
+      "required": [
+        "id",
+        "target"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "type": "object",
+        "required": [
+          "exercise"
+        ]
+      },
+      "then": {
+        "properties": {
+          "dimension": false,
+          "target": {
+            "$ref": "#/$defs/goal_set"
+          }
+        }
+      },
+      "else": {
+        "required": [
+          "dimension"
+        ],
+        "properties": {
+          "target": {
+            "$ref": "#/$defs/goal_reading"
+          }
+        }
+      }
+    },
+    "goal_set": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "What one logged set must meet.",
+      "properties": {
+        "side": {
+          "enum": [
+            "left",
+            "right",
+            "both"
+          ]
+        },
+        "rest": false,
+        "end": false
+      },
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/value"
+      }
+    },
+    "goal_reading": {
+      "description": "What one measurement must meet.",
+      "if": {
+        "type": "object"
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "number"
+          },
+          "to": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": [
+              "from"
+            ]
+          },
+          {
+            "required": [
+              "to"
+            ]
+          }
+        ],
+        "description": "Needs a from, a to, or both."
+      },
+      "else": {
+        "type": "number"
+      }
     }
+  },
+  "if": {
+    "type": "object",
+    "required": [
+      "blocks"
+    ]
+  },
+  "then": {
+    "properties": {
+      "sessions": false,
+      "repeat_every": false
+    }
+  },
+  "else": {
+    "required": [
+      "sessions"
+    ]
   }
 }

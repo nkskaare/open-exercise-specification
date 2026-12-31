@@ -31,7 +31,7 @@ An AI can turn speech into this. Checking it takes no AI: a validator either acc
 |---|---|---|
 | **Pack** | Definitions of exercises and scales | [`packs/climbing/0.1.yaml`](packs/climbing/0.1.yaml) |
 | **Log** | What you did. Facts only | [`examples/log.yaml`](examples/log.yaml) |
-| **Plan** | What you intend to do. Like a log, but with ranges such as 8 to 12 reps | [`examples/plan.yaml`](examples/plan.yaml) |
+| **Plan** | What you intend to do. Goals, and sessions like those in a log, but with ranges such as 8 to 12 reps | [`examples/plan.yaml`](examples/plan.yaml), and one made of [smaller plans](examples/program.yaml) |
 | **Analytics** | What you make of it: weights, points, merged duplicates | [`examples/analytics.yaml`](examples/analytics.yaml) |
 
 - **Any sport.** The format knows no sports. It fixes only what can be measured (`mass`, `time`, `heart_rate` and so on) and which body parts can be trained. Packs define the rest.

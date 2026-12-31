@@ -1,0 +1,7 @@
+# expect: structure
+# says: not allowed
+plan: test
+version: "0.1"
+packs: [core@0.1]
+sessions: [{id: a}]
+blocks: [b]

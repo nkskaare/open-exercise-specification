@@ -1,0 +1,6 @@
+# expect: own_block
+# says: a plan cannot be a block of itself
+plan: test
+version: "0.1"
+packs: [core@0.1]
+blocks: [base, test]

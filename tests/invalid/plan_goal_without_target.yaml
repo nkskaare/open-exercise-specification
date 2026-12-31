@@ -1,0 +1,8 @@
+# expect: structure
+# says: 'target' is a required property
+plan: test
+version: "0.1"
+packs: [core@0.1]
+goals:
+  - {id: a, description: Get in better shape., exercise: core/pull_up}
+sessions: [{id: a}]

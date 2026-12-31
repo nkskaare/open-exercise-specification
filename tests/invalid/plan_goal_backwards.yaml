@@ -1,0 +1,8 @@
+# expect: range
+# says: from is higher than to
+plan: test
+version: "0.1"
+packs: [core@0.1]
+goals:
+  - {id: a, dimension: body_mass, target: {from: 80, to: 70}}
+sessions: [{id: a}]

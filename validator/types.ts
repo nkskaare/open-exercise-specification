@@ -138,17 +138,41 @@ export interface PlanSession {
   entries?: PlanEntry[];
 }
 
-export interface Plan {
+interface GoalBase {
+  id: string;
+  description?: string;
+  /** Reach it by the end of this day. Day 1 is the first day of the plan. */
+  day?: number;
+}
+/** Reached when one logged set, or one measurement, meets the whole target. */
+export type Goal = GoalBase & (
+  | { exercise: string; target: PlannedSet; dimension?: undefined }
+  | { dimension: string; target: number | Range<number>; exercise?: undefined }
+);
+
+interface PlanBase {
   plan: string;
   version: string;
   description?: string;
   packs: string[];
   /** The date of day 1. */
   start?: string;
-  /** Start again from day 1 after this many days. */
-  repeat_every?: number;
-  sessions: PlanSession[];
+  goals?: Goal[];
 }
+export type Plan = PlanBase & (
+  | {
+    sessions: PlanSession[];
+    /** Start again from day 1 after this many days. */
+    repeat_every?: number;
+    blocks?: undefined;
+  }
+  | {
+    /** IDs of the plans this one is made of, in order. */
+    blocks: string[];
+    sessions?: undefined;
+    repeat_every?: undefined;
+  }
+);
 
 export interface Metric {
   exercise: string;

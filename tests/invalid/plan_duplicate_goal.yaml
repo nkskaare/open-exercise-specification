@@ -1,0 +1,9 @@
+# expect: duplicate_goal
+# says: 'a' is used by an earlier goal
+plan: test
+version: "0.1"
+packs: [core@0.1]
+goals:
+  - {id: a, dimension: body_mass, target: 70}
+  - {id: a, dimension: heart_rate, target: 50}
+sessions: [{id: a}]

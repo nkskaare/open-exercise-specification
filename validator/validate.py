@@ -14,6 +14,7 @@ import sys
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
+from types import SimpleNamespace
 
 import yaml
 from jsonschema import Draft202012Validator
@@ -450,12 +451,15 @@ def session_checks(data, packs):
             for i, inner in enumerate(entry["group"]):
                 check_entry(inner, f"{where}.group.{i}")
             return
-        exercise = lookup("exercises", entry["exercise"], f"{where}.exercise")
+        check_sets(entry["exercise"], [(f"{where}.sets.{i}", s) for i, s in enumerate(entry["sets"])], where)
+
+    def check_sets(exercise_id, sets, where):
+        exercise = lookup("exercises", exercise_id, f"{where}.exercise")
         if exercise is None:
             return
-        for i, performed in enumerate(entry["sets"]):
+        for set_where, performed in sets:
             for field, value in performed.items():
-                at = f"{where}.sets.{i}.{field}"
+                at = f"{set_where}.{field}"
                 if field == "end":
                     report(at, check_time(value))
                 if field == "rest" and isinstance(value, dict):
@@ -463,22 +467,24 @@ def session_checks(data, packs):
                 if field in RESERVED_FIELDS:
                     continue
                 if field not in exercise["fields"]:
-                    report(at, ("unknown_field", f"{entry['exercise']} has no field {field!r}"))
+                    report(at, ("unknown_field", f"{exercise_id} has no field {field!r}"))
                 else:
                     check_value(value, exercise["fields"][field], at)
 
-    def check_ids(sessions):
+    def check_ids(what, items):
         ids = set()
-        for i, session in enumerate(sessions):
-            if session["id"] in ids:
-                report(f"sessions.{i}.id", ("duplicate_session", f"{session['id']!r} is used by an earlier session"))
-            ids.add(session["id"])
+        for i, item in enumerate(items):
+            if item["id"] in ids:
+                report(f"{what}s.{i}.id", (f"duplicate_{what}", f"{item['id']!r} is used by an earlier {what}"))
+            ids.add(item["id"])
 
-    return problems, report, lookup, check_range, check_entry, check_ids
+    return SimpleNamespace(problems=problems, report=report, lookup=lookup, check_value=check_value, check_range=check_range,
+                           check_entry=check_entry, check_sets=check_sets, check_ids=check_ids)
 
 
 def check_log(log, packs):
-    problems, report, lookup, _, check_entry, check_ids = session_checks(log, packs)
+    checks = session_checks(log, packs)
+    problems, report, lookup, check_entry = checks.problems, checks.report, checks.lookup, checks.check_entry
 
     for i, m in enumerate(log.get("measurements", [])):
         report(f"measurements.{i}.at", check_time(m["at"]))
@@ -491,7 +497,7 @@ def check_log(log, packs):
         if other != exercise:
             report(f"aliases.{alias}", ("ambiguous_name", f"{spoken(alias)!r} also means {other}"))
 
-    check_ids(log.get("sessions", []))
+    checks.check_ids("session", log.get("sessions", []))
     for i, session in enumerate(log.get("sessions", [])):
         where = f"sessions.{i}"
         report(f"{where}.start", check_time(session["start"]))
@@ -509,19 +515,29 @@ def check_log(log, packs):
 # --- Plans ------------------------------------------------------------------
 
 def check_plan(plan, packs):
-    problems, report, _, check_range, check_entry, check_ids = session_checks(plan, packs)
+    checks = session_checks(plan, packs)
+    report = checks.report
     if "start" in plan:
         report("start", check_time(plan["start"]))
-    check_ids(plan["sessions"])
-    for i, session in enumerate(plan["sessions"]):
+    if plan["plan"] in plan.get("blocks", []):
+        report("blocks", ("own_block", "a plan cannot be a block of itself"))
+    checks.check_ids("goal", plan.get("goals", []))
+    for i, goal in enumerate(plan.get("goals", [])):
+        where = f"goals.{i}"
+        if "exercise" in goal:
+            checks.check_sets(goal["exercise"], [(f"{where}.target", goal["target"])], where)
+        else:
+            checks.check_value(goal["target"], goal["dimension"], f"{where}.target")
+    checks.check_ids("session", plan.get("sessions", []))
+    for i, session in enumerate(plan.get("sessions", [])):
         where = f"sessions.{i}"
         if max(session.get("days", [1])) > plan.get("repeat_every", float("inf")):
             report(f"{where}.days", ("range", f"the plan starts again after day {plan['repeat_every']}"))
         if isinstance(session.get("duration"), dict):
-            check_range(session["duration"], "time", f"{where}.duration")
+            checks.check_range(session["duration"], "time", f"{where}.duration")
         for j, entry in enumerate(session.get("entries", [])):
-            check_entry(entry, f"{where}.entries.{j}")
-    return problems
+            checks.check_entry(entry, f"{where}.entries.{j}")
+    return checks.problems
 
 
 # --- Analytics --------------------------------------------------------------

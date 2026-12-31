@@ -477,30 +477,34 @@ function sessionChecks(data: Log | Plan, available: Packs) {
       entry.group.forEach((inner, i) => checkEntry(inner, `${where}.group.${i}`));
       return;
     }
-    const exercise = lookup("exercises", entry.exercise, `${where}.exercise`);
+    checkSets(entry.exercise, entry.sets.map((performed, i) => [`${where}.sets.${i}`, performed]), where);
+  }
+
+  function checkSets(exerciseId: string, sets: [string, object][], where: string): void {
+    const exercise = lookup("exercises", exerciseId, `${where}.exercise`);
     if (!exercise) return;
-    entry.sets.forEach((performed, i) => {
-      for (const [field, value] of entries<unknown>(performed)) {
-        const at = `${where}.sets.${i}.${field}`;
+    for (const [setWhere, performed] of sets) {
+      for (const [field, value] of Object.entries(performed) as [string, unknown][]) {
+        const at = `${setWhere}.${field}`;
         if (field === "end") report(at, checkTime(value as string));
         if (field === "rest" && typeof value === "object") checkRange(value as Range<number>, "time", at);
         if (RESERVED_FIELDS.has(field)) continue;
         const spec = get(exercise.fields, field);
-        if (spec === undefined) report(at, ["unknown_field", `${entry.exercise} has no field ${show(field)}`]);
+        if (spec === undefined) report(at, ["unknown_field", `${exerciseId} has no field ${show(field)}`]);
         else checkValue(value, spec, at);
       }
-    });
+    }
   }
 
-  function checkIds(sessions: { id: string }[]): void {
+  function checkIds(what: "session" | "goal", items: { id: string }[]): void {
     const ids = new Set<string>();
-    sessions.forEach(({ id }, i) => {
-      if (ids.has(id)) report(`sessions.${i}.id`, ["duplicate_session", `${show(id)} is used by an earlier session`]);
+    items.forEach(({ id }, i) => {
+      if (ids.has(id)) report(`${what}s.${i}.id`, [`duplicate_${what}`, `${show(id)} is used by an earlier ${what}`]);
       ids.add(id);
     });
   }
 
-  return { problems, report, lookup, checkRange, checkEntry, checkIds };
+  return { problems, report, lookup, checkValue, checkRange, checkEntry, checkSets, checkIds };
 }
 
 function checkLog(log: Log, available: Packs): Problem[] {
@@ -519,7 +523,7 @@ function checkLog(log: Log, available: Packs): Problem[] {
     if (other !== exercise) report(`aliases.${alias}`, ["ambiguous_name", `${show(spoken(alias))} also means ${other}`]);
   }
 
-  checkIds(log.sessions ?? []);
+  checkIds("session", log.sessions ?? []);
   log.sessions?.forEach((session, i) => {
     const where = `sessions.${i}`;
     report(`${where}.start`, checkTime(session.start));
@@ -540,10 +544,17 @@ function checkLog(log: Log, available: Packs): Problem[] {
 // --- Plans ------------------------------------------------------------------
 
 function checkPlan(plan: Plan, available: Packs): Problem[] {
-  const { problems, report, checkRange, checkEntry, checkIds } = sessionChecks(plan, available);
+  const { problems, report, checkValue, checkRange, checkEntry, checkSets, checkIds } = sessionChecks(plan, available);
   if (plan.start !== undefined) report("start", checkTime(plan.start));
-  checkIds(plan.sessions);
-  plan.sessions.forEach((session, i) => {
+  if (plan.blocks?.includes(plan.plan)) report("blocks", ["own_block", "a plan cannot be a block of itself"]);
+  checkIds("goal", plan.goals ?? []);
+  plan.goals?.forEach((goal, i) => {
+    const where = `goals.${i}`;
+    if (goal.exercise !== undefined) checkSets(goal.exercise, [[`${where}.target`, goal.target]], where);
+    else checkValue(goal.target, goal.dimension, `${where}.target`);
+  });
+  checkIds("session", plan.sessions ?? []);
+  plan.sessions?.forEach((session, i) => {
     const where = `sessions.${i}`;
     if (plan.repeat_every !== undefined && Math.max(...(session.days ?? [1])) > plan.repeat_every) {
       report(`${where}.days`, ["range", `the plan starts again after day ${plan.repeat_every}`]);

@@ -1,0 +1,18 @@
+# A plan made of smaller plans. Change the list when something comes up.
+plan: sub_40
+version: "0.1"
+description: A lighter winter, then speed work, then an easy last week before the race.
+packs: [running@0.1]
+start: "2027-01-04"
+goals:
+  - id: halfway
+    description: Halfway check.
+    day: 42
+    exercise: running/run
+    target: {distance: {from: 5000}, duration: {to: 1170}}
+  - id: ten_k_under_40
+    description: Run 10 km in under 40 minutes.
+    day: 84
+    exercise: running/run
+    target: {distance: {from: 10000}, duration: {to: 2400}}
+blocks: [winter_base, speed, race_week]

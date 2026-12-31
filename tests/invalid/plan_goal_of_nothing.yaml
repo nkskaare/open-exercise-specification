@@ -1,0 +1,8 @@
+# expect: structure
+# says: 'dimension' is a required property
+plan: test
+version: "0.1"
+packs: [core@0.1]
+goals:
+  - {id: a, target: 5}
+sessions: [{id: a}]

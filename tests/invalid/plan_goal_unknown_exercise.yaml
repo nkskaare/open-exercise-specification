@@ -1,0 +1,8 @@
+# expect: unknown_exercise
+# says: unknown exercise core/nope
+plan: test
+version: "0.1"
+packs: [core@0.1]
+goals:
+  - {id: a, exercise: core/nope, target: {reps: 5}}
+sessions: [{id: a}]

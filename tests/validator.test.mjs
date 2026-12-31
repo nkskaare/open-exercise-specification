@@ -20,7 +20,7 @@ test("packs are valid", () => {
   assert.ok(Object.values(validate(available)).every((problems) => problems.length === 0));
 });
 
-for (const path of [...list("tests/valid"), "examples/log.yaml", "examples/analytics.yaml", "examples/plan.yaml"]) {
+for (const path of [...list("tests/valid"), "examples/log.yaml", "examples/analytics.yaml", "examples/plan.yaml", "examples/program.yaml"]) {
   test(path, () => assert.deepEqual(check(read(path)), []));
 }
 

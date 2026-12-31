@@ -26,7 +26,7 @@ Parts marked **Provisional** are implemented as described but not yet confirmed.
 
 In a pack, `version` is the pack's own version. In a log, plan or analytics file, it is the version of this specification.
 
-IDs of packs, plans, planned sessions, exercises, scales, fields and metrics use lowercase letters, digits and underscores, and start with a letter. A full ID is `pack/name`.
+IDs of packs, plans, planned sessions, goals, exercises, scales, fields and metrics use lowercase letters, digits and underscores, and start with a letter. A full ID is `pack/name`.
 
 ### YAML rules
 
@@ -316,6 +316,8 @@ version: "0.1"
 packs: [climbing@0.1, core@0.1]
 start: "2027-01-04"
 repeat_every: 7
+goals:
+  - {id: ten_pull_ups, day: 42, exercise: core/pull_up, target: {reps: {from: 10}}}
 sessions:
   - id: strength
     days: [1, 4]
@@ -332,15 +334,40 @@ sessions:
 
 See [`examples/plan.yaml`](examples/plan.yaml) for a longer one.
 
-**File.** `plan` (its ID), `version`, `packs` and `sessions` are required. `packs` pins packs as in a log. `description`, `start` and `repeat_every` are optional.
+**File.** `plan` (its ID), `version`, `packs`, and either `sessions` or `blocks` are required. `packs` pins packs as in a log. `description`, `start`, `goals` and, with `sessions`, `repeat_every` are optional.
 
-**Days.** Day 1 is the first day of the plan. `start` is the date of day 1, so a plan without it can be started at any time. With `repeat_every: 7`, day 8 is day 1 again. For a plan that changes from week to week, leave `repeat_every` out and write every week in full.
+**Days.** Day 1 is the first day of the plan. `start` is the date of day 1, so a plan without it can be started at any time. With `repeat_every: 7`, day 8 is day 1 again. For a plan that changes from week to week, leave `repeat_every` out and write every week in full. `start` is the only date in a plan, so moving it moves everything. For a race on a fixed date, count back to `start`.
 
 **Session.** Only `id` is required. `days` lists the days to do it on, and a plan without days is a list of sessions to do in turn. `sport`, `place`, `duration`, `effort`, `notes` and `entries` mean the same as in a log. `effort` is how hard the session should feel overall.
 
 **Entry and set.** As in a log, but without `heard` and `end`, which only make sense for something done.
 
 **Targets.** Any number or level in a set, and a session's `duration`, is either exact or a range: `{from: 8, to: 12}`, both included. `{from: 8}` is at least 8, and `{to: 8}` is at most 8. A range of levels may name another scale: `{scale: my/my_gym, from: blue}`. Labels and `effort` cannot be ranges.
+
+**Goals.** Each has an `id`, a `target`, and optionally a `description` and the `day` to reach it by. The target must be measurable. If someone wants to "get in better shape", ask what would show it, and keep their own words in the `description`.
+
+- With an `exercise`, `target` is written like a planned set, without `rest`. The goal is reached when one logged set meets the whole target: 10 km in at most 40 minutes is `{distance: {from: 10000}, duration: {to: 2400}}`.
+- With a `dimension`, `target` is a number or a range, and one measurement must meet it: `{dimension: body_mass, target: {to: 76}}`.
+- Use a range unless only the exact number will do. `{reps: 10}` is not met by 11.
+- An intermediate goal is a goal with an earlier `day`. Whether a goal is reached is worked out from the log, never written in the plan.
+
+**Blocks.** A plan can be made of smaller plans, listed in order:
+
+```yaml
+plan: sub_40
+version: "0.1"
+packs: [running@0.1]
+start: "2027-01-04"
+goals:
+  - {id: ten_k_under_40, day: 84, exercise: running/run, target: {distance: {from: 10000}, duration: {to: 2400}}}
+blocks: [winter_base, speed, race_week]
+```
+
+- Each block is a plan in its own file, with its own sessions and goals. A block cannot have blocks.
+- A block gets its `start` when it begins, normally when the one before is done or its goals are reached. When to move on is up to the user.
+- `day` in a goal counts from the start of the plan the goal is in.
+- After an injury, change the list: end the block early, and put another, such as `knee_rehab`, in its place. A block can be used in several plans, or twice in one.
+- The same rule as for logs applies: a plan is valid even if its blocks are not available.
 
 **Compared with the log.** A log session says which planned session it was with `planned: winter_base/strength`. How well the two match is for analytics. A plan may change or disappear at any time, so a log never needs its plan to be valid.
 
@@ -405,7 +432,8 @@ JSON Schemas in [`schemas/`](schemas) cover the structure. References between pa
 - A sensor with no file, average or max, or an average above its max
 - A range in a plan with neither `from` nor `to`, or that runs backwards
 - A planned day after the plan starts again
-- Two sessions in a log or plan with the same `id`
+- A goal without a measurable target, and a plan that has itself as a block
+- Two sessions in a log or plan, or two goals in a plan, with the same `id`
 
 ## Open questions
 
@@ -414,7 +442,7 @@ JSON Schemas in [`schemas/`](schemas) cover the structure. References between pa
 3. Further dimensions. Adding one only needs a minor spec version. Renaming or splitting one breaks old logs.
 4. Formula syntax for derived metrics, and sample rate for sensor data.
 5. Rest days. A day without a session may be rest, or simply not logged. The log cannot tell the two apart.
-6. Goals. The export needs them for useful advice. They are not facts about what was done, so they belong in analytics rather than the log, but their form is undecided.
+6. Goals that add up over a period, such as "run 100 km in January" or "train three times a week".
 7. More in plans: loads as a share of the best lift, targets for heart rate, and rules for progression such as "add 2.5 kg a week". For now, write them in `notes`.
 8. The export: contents and layout. It must bundle the definitions it uses and explain how each number was calculated.
 

@@ -1,0 +1,8 @@
+# expect: structure
+# says: not allowed
+plan: test
+version: "0.1"
+packs: [core@0.1]
+goals:
+  - {id: a, exercise: core/pull_up, target: {rest: 60}}
+sessions: [{id: a}]

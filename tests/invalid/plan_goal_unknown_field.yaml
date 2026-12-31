@@ -1,0 +1,8 @@
+# expect: unknown_field
+# says: has no field 'load'
+plan: test
+version: "0.1"
+packs: [core@0.1]
+goals:
+  - {id: a, exercise: core/pull_up, target: {load: 5}}
+sessions: [{id: a}]

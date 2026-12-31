@@ -1,0 +1,8 @@
+# expect: negative
+# says: body_mass cannot be negative
+plan: test
+version: "0.1"
+packs: [core@0.1]
+goals:
+  - {id: a, dimension: body_mass, target: -5}
+sessions: [{id: a}]

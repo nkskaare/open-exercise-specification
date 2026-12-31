@@ -4,6 +4,11 @@ description: Two strength sessions, one easy run and one climbing session a week
 packs: [my@0.1, climbing@0.1, running@0.1, core@0.1]
 start: "2027-01-04"  # a Monday
 repeat_every: 7
+goals:
+  - id: ten_pull_ups
+    day: 42
+    exercise: core/pull_up
+    target: {reps: {from: 10}}
 sessions:
   - id: strength
     days: [1, 4]

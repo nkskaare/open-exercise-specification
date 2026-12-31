@@ -1,0 +1,8 @@
+# expect: structure
+# says: goals.0.day
+plan: test
+version: "0.1"
+packs: [core@0.1]
+goals:
+  - {id: a, day: "2027-06-01", dimension: body_mass, target: 70}
+sessions: [{id: a}]
