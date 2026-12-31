@@ -315,18 +315,18 @@ plan: winter_base
 version: "0.1"
 packs: [climbing@0.1, core@0.1]
 start: "2027-01-04"
-repeat_every: 7
+end: 84
 goals:
   - {id: ten_pull_ups, day: 42, exercise: core/pull_up, target: {reps: {from: 10}}}
 sessions:
   - id: strength
-    days: [1, 4]
+    weekdays: [monday, thursday]
     effort: 4
     entries:
       - exercise: core/leg_extension
         sets: [{reps: {from: 8, to: 12}, load: 35, rest: 90}, {reps: {from: 8, to: 12}, load: 35}]
   - id: bouldering
-    days: [6]
+    weekdays: [saturday]
     entries:
       - exercise: climbing/boulder
         sets: [{grade: {from: "5+", to: "6A+"}}]
@@ -334,13 +334,27 @@ sessions:
 
 See [`examples/plan.yaml`](examples/plan.yaml) for a longer one.
 
-**File.** `plan` (its ID), `version`, `packs`, and either `sessions` or `blocks` are required. `packs` pins packs as in a log. `description`, `start`, `goals` and, with `sessions`, `repeat_every` are optional.
+**File.** `plan` (its ID), `version`, `packs`, and either `sessions` or `blocks` are required. `packs` pins packs as in a log. `description`, `start`, `end` and `goals` are optional.
 
-**Days.** Day 1 is the first day of the plan. `start` is the date of day 1, so a plan without it can be started at any time. With `repeat_every: 7`, day 8 is day 1 again. For a plan that changes from week to week, leave `repeat_every` out and write every week in full. Moving `start` moves everything planned by day.
+**Start and end.** Day 1 is the first day of the plan, and `start` is its date. A plan without `start` can be started at any time. `end` is the last day, as a day number or a date: `end: 84` or `end: "2027-03-28"`. Without `end`, the plan goes on until the user stops it.
 
-**Fixed dates.** A race does not move with the plan. Give its goal or session a `date`, such as `"2027-03-28"`, instead of `day` or `days`. A session with a `date` is done once, even in a plan that repeats. A `date` cannot be before `start`.
+**When to do a session.** Each session has its own schedule, in one of these forms:
 
-**Session.** Only `id` is required. `days` lists the days to do it on. A plan without days or dates is a list of sessions to do in turn. `sport`, `place`, `duration`, `effort`, `notes` and `entries` mean the same as in a log. `effort` is how hard the session should feel overall.
+| Written as | Means |
+|---|---|
+| `weekdays: [monday, thursday]` | Every Monday and Thursday, such as a class |
+| `days: [1, 4]` | Once on day 1 and once on day 4 |
+| `days: [1], every: 3` | Every third day: 1, 4, 7 and so on |
+| `days: [1, 4], every: 7` | Days 1, 4, 8, 11 and so on |
+| `days: [15], every: 14` | Every other week, from day 15 |
+| `date: "2027-03-28"` | Once on a fixed date, such as a race |
+| None of these | No fixed day. Sessions like this are done in turn |
+
+Moving `start` moves everything planned with `days`. Weekdays and dates stay put. A `date` cannot be before `start`. Weekdays are written in full, in lowercase English.
+
+**Several plans at once.** Plans may overlap, such as one for climbing and one for running. Neither knows about the other, so whoever schedules the week must look at all of them.
+
+**Session.** Only `id` is required. `sport`, `place`, `duration`, `effort`, `notes` and `entries` mean the same as in a log. `effort` is how hard the session should feel overall.
 
 **Entry and set.** As in a log, but without `heard` and `end`, which only make sense for something done.
 
@@ -366,7 +380,7 @@ blocks: [winter_base, speed, race_week]
 ```
 
 - Each block is a plan in its own file, with its own sessions and goals. A block cannot have blocks.
-- A block gets its `start` when it begins, normally when the one before is done or its goals are reached. When to move on is up to the user.
+- A block gets its `start` when it begins, normally when the one before has reached its `end` or its goals are reached. When to move on is up to the user.
 - `day` in a goal counts from the start of the plan the goal is in.
 - After an injury, change the list: end the block early, and put another, such as `knee_rehab`, in its place. A block can be used in several plans, or twice in one.
 - The same rule as for logs applies: a plan is valid even if its blocks are not available.
@@ -433,7 +447,9 @@ JSON Schemas in [`schemas/`](schemas) cover the structure. References between pa
 - An alias for an unknown exercise, or two aliases that sound the same but differ in meaning
 - A sensor with no file, average or max, or an average above its max
 - A range in a plan with neither `from` nor `to`, or that runs backwards
-- A planned day after the plan starts again, a planned `date` before the plan starts, and a `date` together with `day` or `days`
+- In a plan, a `date` before `start`, an `end` before `start`, and a session's day or date after `end`
+- More than one of `days`, `weekdays` and `date` on a session, `every` without `days`, and `days` that fall together when repeated
+- Both `day` and `date` on a goal
 - A goal without a measurable target, and a plan that has itself as a block
 - Two sessions in a log or plan, or two goals in a plan, with the same `id`
 

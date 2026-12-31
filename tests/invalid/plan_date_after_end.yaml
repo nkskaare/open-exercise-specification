@@ -1,0 +1,7 @@
+# expect: range
+# says: the plan ends on 2027-03-01
+plan: test
+version: "0.1"
+packs: []
+end: "2027-03-01"
+sessions: [{id: a, date: "2027-03-28"}]

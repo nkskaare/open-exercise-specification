@@ -526,6 +526,11 @@ def check_plan(plan, packs):
 
     if "start" in plan:
         report("start", check_time(plan["start"]))
+    end = plan.get("end")
+    if isinstance(end, str):
+        report("end", check_time(end))
+        if end < plan.get("start", ""):
+            report("end", ("range", "the plan ends before it starts"))
     if plan["plan"] in plan.get("blocks", []):
         report("blocks", ("own_block", "a plan cannot be a block of itself"))
     checks.check_ids("goal", plan.get("goals", []))
@@ -540,8 +545,13 @@ def check_plan(plan, packs):
     for i, session in enumerate(plan.get("sessions", [])):
         where = f"sessions.{i}"
         check_date(session, where)
-        if max(session.get("days", [1])) > plan.get("repeat_every", float("inf")):
-            report(f"{where}.days", ("range", f"the plan starts again after day {plan['repeat_every']}"))
+        days, every = session.get("days", []), session.get("every")
+        if every and len({day % every for day in days}) < len(days):
+            report(f"{where}.days", ("range", f"two of the days fall together when repeated every {every} days"))
+        if isinstance(end, int) and days and max(days) > end:
+            report(f"{where}.days", ("range", f"the plan ends on day {end}"))
+        if isinstance(end, str) and session.get("date", "") > end:
+            report(f"{where}.date", ("range", f"the plan ends on {end}"))
         if isinstance(session.get("duration"), dict):
             checks.check_range(session["duration"], "time", f"{where}.duration")
         for j, entry in enumerate(session.get("entries", [])):

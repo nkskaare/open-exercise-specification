@@ -3,10 +3,12 @@ plan: race
 version: "0.1"
 packs: [running@0.1]
 start: "2027-01-04"
-repeat_every: 7
+end: "2027-03-28"
 goals:
   - {id: race, date: "2027-03-28", exercise: running/run, target: {distance: {from: 10000}, duration: {to: 2400}}}
   - {id: halfway, day: 42, exercise: running/run, target: {distance: {from: 5000}}}
 sessions:
-  - {id: easy, days: [2, 4]}
+  - {id: easy, days: [2, 4], every: 7}
+  - {id: class, weekdays: [monday]}
+  - {id: every_other_week, days: [15], every: 14}
   - {id: race, date: "2027-03-28"}

@@ -1,0 +1,8 @@
+# expect: range
+# says: the plan ends before it starts
+plan: test
+version: "0.1"
+packs: []
+start: "2027-04-01"
+end: "2027-03-01"
+sessions: [{id: a}]

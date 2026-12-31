@@ -552,6 +552,11 @@ function checkPlan(plan: Plan, available: Packs): Problem[] {
   };
 
   if (plan.start !== undefined) report("start", checkTime(plan.start));
+  const { end } = plan;
+  if (typeof end === "string") {
+    report("end", checkTime(end));
+    if (end < (plan.start ?? "")) report("end", ["range", "the plan ends before it starts"]);
+  }
   if (plan.blocks?.includes(plan.plan)) report("blocks", ["own_block", "a plan cannot be a block of itself"]);
   checkIds("goal", plan.goals ?? []);
   plan.goals?.forEach((goal, i) => {
@@ -564,9 +569,12 @@ function checkPlan(plan: Plan, available: Packs): Problem[] {
   plan.sessions?.forEach((session, i) => {
     const where = `sessions.${i}`;
     checkDate(session, where);
-    if (plan.repeat_every !== undefined && Math.max(...(session.days ?? [1])) > plan.repeat_every) {
-      report(`${where}.days`, ["range", `the plan starts again after day ${plan.repeat_every}`]);
+    const { days = [], every } = session;
+    if (every !== undefined && new Set(days.map((day) => day % every)).size < days.length) {
+      report(`${where}.days`, ["range", `two of the days fall together when repeated every ${every} days`]);
     }
+    if (typeof end === "number" && Math.max(0, ...days) > end) report(`${where}.days`, ["range", `the plan ends on day ${end}`]);
+    if (typeof end === "string" && (session.date ?? "") > end) report(`${where}.date`, ["range", `the plan ends on ${end}`]);
     if (typeof session.duration === "object") checkRange(session.duration, "time", `${where}.duration`);
     session.entries?.forEach((entry, j) => checkEntry(entry, `${where}.entries.${j}`));
   });

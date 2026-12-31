@@ -1,0 +1,7 @@
+# expect: timestamp
+# says: not a real time
+plan: test
+version: "0.1"
+packs: []
+end: "2027-02-30"
+sessions: [{id: a}]

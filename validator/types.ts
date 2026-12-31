@@ -124,11 +124,17 @@ export interface PlanExerciseEntry {
 export interface PlanGroupEntry { group: PlanEntry[] }
 export type PlanEntry = PlanExerciseEntry | PlanGroupEntry;
 
+export type Weekday = "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday";
+
 export interface PlanSession {
   id: string;
   /** Day 1 is the first day of the plan. */
   days?: number[];
-  /** A fixed date, such as a race. Instead of days. */
+  /** Repeat `days` after this many days. */
+  every?: number;
+  /** Every week on these. Instead of days. */
+  weekdays?: Weekday[];
+  /** A fixed date, such as a race. Instead of days or weekdays. */
   date?: string;
   sport?: string;
   place?: string;
@@ -161,21 +167,14 @@ interface PlanBase {
   packs: string[];
   /** The date of day 1. */
   start?: string;
+  /** The last day, as a day number or a date. */
+  end?: number | string;
   goals?: Goal[];
 }
 export type Plan = PlanBase & (
-  | {
-    sessions: PlanSession[];
-    /** Start again from day 1 after this many days. */
-    repeat_every?: number;
-    blocks?: undefined;
-  }
-  | {
-    /** IDs of the plans this one is made of, in order. */
-    blocks: string[];
-    sessions?: undefined;
-    repeat_every?: undefined;
-  }
+  | { sessions: PlanSession[]; blocks?: undefined }
+  /** IDs of the plans this one is made of, in order. */
+  | { blocks: string[]; sessions?: undefined }
 );
 
 export interface Metric {

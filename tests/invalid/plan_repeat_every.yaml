@@ -1,0 +1,7 @@
+# expect: structure
+# says: 'repeat_every' was unexpected
+plan: test
+version: "0.1"
+packs: []
+repeat_every: 7
+sessions: [{id: a}]

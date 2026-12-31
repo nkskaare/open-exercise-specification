@@ -1,0 +1,6 @@
+# expect: range
+# says: two of the days fall together
+plan: test
+version: "0.1"
+packs: []
+sessions: [{id: a, days: [1, 8], every: 7}]

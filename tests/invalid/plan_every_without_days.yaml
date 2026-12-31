@@ -1,0 +1,6 @@
+# expect: structure
+# says: 'days' is a
+plan: test
+version: "0.1"
+packs: []
+sessions: [{id: a, every: 7}]

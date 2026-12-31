@@ -1,9 +1,9 @@
 plan: winter_base
 version: "0.1"
-description: Two strength sessions, one easy run and one climbing session a week.
+description: Two strength sessions and one climbing session a week, and an easy run every third day.
 packs: [my@0.1, climbing@0.1, running@0.1, core@0.1]
 start: "2027-01-04"  # a Monday
-repeat_every: 7
+end: 84
 goals:
   - id: ten_pull_ups
     day: 42
@@ -11,7 +11,7 @@ goals:
     target: {reps: {from: 10}}
 sessions:
   - id: strength
-    days: [1, 4]
+    weekdays: [monday, thursday]
     sport: strength
     effort: 4
     notes: When all sets reach 12 reps, add weight next time.
@@ -28,6 +28,7 @@ sessions:
             sets: [{duration: 45, rest: {from: 60, to: 120}}]
   - id: easy_run
     days: [3]
+    every: 3  # days 3, 6, 9 and so on
     sport: running
     duration: {from: 2400, to: 3600}
     effort: 2
@@ -36,7 +37,7 @@ sessions:
         notes: Slow enough to talk.
         sets: [{distance: {to: 8000}}]
   - id: bouldering
-    days: [6]
+    weekdays: [saturday]
     sport: climbing
     place: my gym
     entries:
