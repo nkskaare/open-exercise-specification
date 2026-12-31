@@ -517,6 +517,13 @@ def check_log(log, packs):
 def check_plan(plan, packs):
     checks = session_checks(plan, packs)
     report = checks.report
+
+    def check_date(item, where):
+        if "date" in item:
+            report(f"{where}.date", check_time(item["date"]))
+            if item["date"] < plan.get("start", ""):
+                report(f"{where}.date", ("range", f"{item['date']} is before the plan starts"))
+
     if "start" in plan:
         report("start", check_time(plan["start"]))
     if plan["plan"] in plan.get("blocks", []):
@@ -524,6 +531,7 @@ def check_plan(plan, packs):
     checks.check_ids("goal", plan.get("goals", []))
     for i, goal in enumerate(plan.get("goals", [])):
         where = f"goals.{i}"
+        check_date(goal, where)
         if "exercise" in goal:
             checks.check_sets(goal["exercise"], [(f"{where}.target", goal["target"])], where)
         else:
@@ -531,6 +539,7 @@ def check_plan(plan, packs):
     checks.check_ids("session", plan.get("sessions", []))
     for i, session in enumerate(plan.get("sessions", [])):
         where = f"sessions.{i}"
+        check_date(session, where)
         if max(session.get("days", [1])) > plan.get("repeat_every", float("inf")):
             report(f"{where}.days", ("range", f"the plan starts again after day {plan['repeat_every']}"))
         if isinstance(session.get("duration"), dict):

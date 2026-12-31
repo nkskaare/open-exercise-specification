@@ -1,0 +1,7 @@
+# expect: timestamp
+# says: not a real time
+plan: test
+version: "0.1"
+packs: []
+goals: [{id: a, date: "2027-02-30", dimension: body_mass, target: 70}]
+sessions: [{id: a}]

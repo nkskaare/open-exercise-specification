@@ -128,6 +128,8 @@ export interface PlanSession {
   id: string;
   /** Day 1 is the first day of the plan. */
   days?: number[];
+  /** A fixed date, such as a race. Instead of days. */
+  date?: string;
   sport?: string;
   place?: string;
   /** Seconds. */
@@ -143,6 +145,8 @@ interface GoalBase {
   description?: string;
   /** Reach it by the end of this day. Day 1 is the first day of the plan. */
   day?: number;
+  /** A fixed date, such as a race. Instead of day. */
+  date?: string;
 }
 /** Reached when one logged set, or one measurement, meets the whole target. */
 export type Goal = GoalBase & (

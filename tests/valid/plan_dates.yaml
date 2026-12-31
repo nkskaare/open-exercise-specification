@@ -1,0 +1,12 @@
+# A race on a fixed date, in a plan that otherwise repeats every week.
+plan: race
+version: "0.1"
+packs: [running@0.1]
+start: "2027-01-04"
+repeat_every: 7
+goals:
+  - {id: race, date: "2027-03-28", exercise: running/run, target: {distance: {from: 10000}, duration: {to: 2400}}}
+  - {id: halfway, day: 42, exercise: running/run, target: {distance: {from: 5000}}}
+sessions:
+  - {id: easy, days: [2, 4]}
+  - {id: race, date: "2027-03-28"}

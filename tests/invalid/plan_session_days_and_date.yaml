@@ -1,0 +1,6 @@
+# expect: structure
+# says: not allowed
+plan: test
+version: "0.1"
+packs: []
+sessions: [{id: a, days: [1], date: "2027-03-28"}]

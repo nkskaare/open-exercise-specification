@@ -75,6 +75,10 @@
           },
           "description": "Days to do it on. Day 1 is the first day of the plan."
         },
+        "date": {
+          "$ref": "common.schema.json#/$defs/date",
+          "description": "A fixed date, such as a race. Instead of days."
+        },
         "sport": {
           "$ref": "common.schema.json#/$defs/text"
         },
@@ -100,7 +104,14 @@
       "required": [
         "id"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "dependentSchemas": {
+        "date": {
+          "properties": {
+            "days": false
+          }
+        }
+      }
     },
     "entry": {
       "if": {
@@ -297,6 +308,10 @@
           "minimum": 1,
           "description": "Reach it by the end of this day. Day 1 is the first day of the plan."
         },
+        "date": {
+          "$ref": "common.schema.json#/$defs/date",
+          "description": "A fixed date, such as a race. Instead of day."
+        },
         "exercise": {
           "$ref": "common.schema.json#/$defs/full_id"
         },
@@ -331,6 +346,13 @@
         "properties": {
           "target": {
             "$ref": "#/$defs/goal_reading"
+          }
+        }
+      },
+      "dependentSchemas": {
+        "date": {
+          "properties": {
+            "day": false
           }
         }
       }

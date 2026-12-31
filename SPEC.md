@@ -336,20 +336,22 @@ See [`examples/plan.yaml`](examples/plan.yaml) for a longer one.
 
 **File.** `plan` (its ID), `version`, `packs`, and either `sessions` or `blocks` are required. `packs` pins packs as in a log. `description`, `start`, `goals` and, with `sessions`, `repeat_every` are optional.
 
-**Days.** Day 1 is the first day of the plan. `start` is the date of day 1, so a plan without it can be started at any time. With `repeat_every: 7`, day 8 is day 1 again. For a plan that changes from week to week, leave `repeat_every` out and write every week in full. `start` is the only date in a plan, so moving it moves everything. For a race on a fixed date, count back to `start`.
+**Days.** Day 1 is the first day of the plan. `start` is the date of day 1, so a plan without it can be started at any time. With `repeat_every: 7`, day 8 is day 1 again. For a plan that changes from week to week, leave `repeat_every` out and write every week in full. Moving `start` moves everything planned by day.
 
-**Session.** Only `id` is required. `days` lists the days to do it on, and a plan without days is a list of sessions to do in turn. `sport`, `place`, `duration`, `effort`, `notes` and `entries` mean the same as in a log. `effort` is how hard the session should feel overall.
+**Fixed dates.** A race does not move with the plan. Give its goal or session a `date`, such as `"2027-03-28"`, instead of `day` or `days`. A session with a `date` is done once, even in a plan that repeats. A `date` cannot be before `start`.
+
+**Session.** Only `id` is required. `days` lists the days to do it on. A plan without days or dates is a list of sessions to do in turn. `sport`, `place`, `duration`, `effort`, `notes` and `entries` mean the same as in a log. `effort` is how hard the session should feel overall.
 
 **Entry and set.** As in a log, but without `heard` and `end`, which only make sense for something done.
 
 **Targets.** Any number or level in a set, and a session's `duration`, is either exact or a range: `{from: 8, to: 12}`, both included. `{from: 8}` is at least 8, and `{to: 8}` is at most 8. A range of levels may name another scale: `{scale: my/my_gym, from: blue}`. Labels and `effort` cannot be ranges.
 
-**Goals.** Each has an `id`, a `target`, and optionally a `description` and the `day` to reach it by. The target must be measurable. If someone wants to "get in better shape", ask what would show it, and keep their own words in the `description`.
+**Goals.** Each has an `id`, a `target`, and optionally a `description` and the `day` or `date` to reach it by. The target must be measurable. If someone wants to "get in better shape", ask what would show it, and keep their own words in the `description`.
 
 - With an `exercise`, `target` is written like a planned set, without `rest`. The goal is reached when one logged set meets the whole target: 10 km in at most 40 minutes is `{distance: {from: 10000}, duration: {to: 2400}}`.
 - With a `dimension`, `target` is a number or a range, and one measurement must meet it: `{dimension: body_mass, target: {to: 76}}`.
 - Use a range unless only the exact number will do. `{reps: 10}` is not met by 11.
-- An intermediate goal is a goal with an earlier `day`. Whether a goal is reached is worked out from the log, never written in the plan.
+- An intermediate goal is a goal with an earlier `day` or `date`. Whether a goal is reached is worked out from the log, never written in the plan.
 
 **Blocks.** A plan can be made of smaller plans, listed in order:
 
@@ -359,7 +361,7 @@ version: "0.1"
 packs: [running@0.1]
 start: "2027-01-04"
 goals:
-  - {id: ten_k_under_40, day: 84, exercise: running/run, target: {distance: {from: 10000}, duration: {to: 2400}}}
+  - {id: ten_k_under_40, date: "2027-03-28", exercise: running/run, target: {distance: {from: 10000}, duration: {to: 2400}}}
 blocks: [winter_base, speed, race_week]
 ```
 
@@ -431,7 +433,7 @@ JSON Schemas in [`schemas/`](schemas) cover the structure. References between pa
 - An alias for an unknown exercise, or two aliases that sound the same but differ in meaning
 - A sensor with no file, average or max, or an average above its max
 - A range in a plan with neither `from` nor `to`, or that runs backwards
-- A planned day after the plan starts again
+- A planned day after the plan starts again, a planned `date` before the plan starts, and a `date` together with `day` or `days`
 - A goal without a measurable target, and a plan that has itself as a block
 - Two sessions in a log or plan, or two goals in a plan, with the same `id`
 

@@ -545,17 +545,25 @@ function checkLog(log: Log, available: Packs): Problem[] {
 
 function checkPlan(plan: Plan, available: Packs): Problem[] {
   const { problems, report, checkValue, checkRange, checkEntry, checkSets, checkIds } = sessionChecks(plan, available);
+  const checkDate = ({ date }: { date?: string }, where: string) => {
+    if (date === undefined) return;
+    report(`${where}.date`, checkTime(date));
+    if (date < (plan.start ?? "")) report(`${where}.date`, ["range", `${date} is before the plan starts`]);
+  };
+
   if (plan.start !== undefined) report("start", checkTime(plan.start));
   if (plan.blocks?.includes(plan.plan)) report("blocks", ["own_block", "a plan cannot be a block of itself"]);
   checkIds("goal", plan.goals ?? []);
   plan.goals?.forEach((goal, i) => {
     const where = `goals.${i}`;
+    checkDate(goal, where);
     if (goal.exercise !== undefined) checkSets(goal.exercise, [[`${where}.target`, goal.target]], where);
     else checkValue(goal.target, goal.dimension, `${where}.target`);
   });
   checkIds("session", plan.sessions ?? []);
   plan.sessions?.forEach((session, i) => {
     const where = `sessions.${i}`;
+    checkDate(session, where);
     if (plan.repeat_every !== undefined && Math.max(...(session.days ?? [1])) > plan.repeat_every) {
       report(`${where}.days`, ["range", `the plan starts again after day ${plan.repeat_every}`]);
     }

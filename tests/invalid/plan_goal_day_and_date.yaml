@@ -1,0 +1,7 @@
+# expect: structure
+# says: not allowed
+plan: test
+version: "0.1"
+packs: []
+goals: [{id: a, day: 5, date: "2027-03-28", dimension: body_mass, target: 70}]
+sessions: [{id: a}]

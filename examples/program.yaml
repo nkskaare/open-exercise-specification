@@ -11,8 +11,8 @@ goals:
     exercise: running/run
     target: {distance: {from: 5000}, duration: {to: 1170}}
   - id: ten_k_under_40
-    description: Run 10 km in under 40 minutes.
-    day: 84
+    description: Run 10 km in under 40 minutes, at the city race.
+    date: "2027-03-28"  # Race day. It stays put if the start moves.
     exercise: running/run
     target: {distance: {from: 10000}, duration: {to: 2400}}
 blocks: [winter_base, speed, race_week]
