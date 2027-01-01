@@ -1,0 +1,6 @@
+# expect: range
+# says: from is later than to
+plan: test
+version: "0.1"
+packs: []
+sessions: [{id: a, weekdays: [monday], except: [{from: "2027-03-28", to: "2027-03-22"}]}]

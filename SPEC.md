@@ -352,6 +352,16 @@ See [`examples/plan.yaml`](examples/plan.yaml) for a longer one.
 
 Moving `start` moves everything planned with `days`. Weekdays and dates stay put. A `date` cannot be before `start`. Weekdays are written in full, in lowercase English.
 
+**Exceptions.** `except` lists dates when a repeating session is skipped, one by one or as a range with both ends included:
+
+    weekdays: [monday]
+    except: ["2027-05-17", {from: "2027-07-01", to: "2027-08-15"}]
+
+- It is only for sessions with `weekdays` or `every`.
+- Exceptions are dates, so they stay put when `start` moves. A date the session would not be on anyway does nothing.
+- Skipping a time does not push the others back. If it is moved to another day, add a session with that `date`.
+- It is for what is known beforehand. A session that was simply missed is not an exception: the plan stays as it was, and the log shows nothing.
+
 **Several plans at once.** Plans may overlap, such as one for climbing and one for running. Neither knows about the other, so whoever schedules the week must look at all of them.
 
 **Session.** Only `id` is required. `sport`, `place`, `duration`, `effort`, `notes` and `entries` mean the same as in a log. `effort` is how hard the session should feel overall.
@@ -449,6 +459,7 @@ JSON Schemas in [`schemas/`](schemas) cover the structure. References between pa
 - A range in a plan with neither `from` nor `to`, or that runs backwards
 - In a plan, a `date` before `start`, an `end` before `start`, and a session's day or date after `end`
 - More than one of `days`, `weekdays` and `date` on a session, `every` without `days`, and `days` that fall together when repeated
+- `except` on a session that does not repeat, or a range in it that lacks an end or runs backwards
 - Both `day` and `date` on a goal
 - A goal without a measurable target, and a plan that has itself as a block
 - Two sessions in a log or plan, or two goals in a plan, with the same `id`

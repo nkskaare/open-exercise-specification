@@ -1,0 +1,6 @@
+# expect: timestamp
+# says: not a real time
+plan: test
+version: "0.1"
+packs: []
+sessions: [{id: a, weekdays: [monday], except: [{from: "2027-02-20", to: "2027-02-30"}]}]

@@ -1,0 +1,6 @@
+# expect: structure
+# says: sessions.0.except.0
+plan: test
+version: "0.1"
+packs: []
+sessions: [{id: a, weekdays: [monday], except: [tuesday]}]

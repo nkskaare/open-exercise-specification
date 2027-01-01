@@ -38,6 +38,7 @@ sessions:
         sets: [{distance: {to: 8000}}]
   - id: bouldering
     weekdays: [saturday]
+    except: ["2027-02-06", {from: "2027-02-20", to: "2027-02-28"}]  # A wedding, and a week away.
     sport: climbing
     place: my gym
     entries:

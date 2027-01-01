@@ -1,0 +1,6 @@
+# expect: structure
+# says: 'every' is a required property
+plan: test
+version: "0.1"
+packs: []
+sessions: [{id: a, days: [1], except: ["2027-03-28"]}]

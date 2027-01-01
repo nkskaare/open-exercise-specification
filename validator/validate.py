@@ -545,6 +545,15 @@ def check_plan(plan, packs):
     for i, session in enumerate(plan.get("sessions", [])):
         where = f"sessions.{i}"
         check_date(session, where)
+        for j, skipped in enumerate(session.get("except", [])):
+            at = f"{where}.except.{j}"
+            if isinstance(skipped, str):
+                report(at, check_time(skipped))
+            else:
+                report(f"{at}.from", check_time(skipped["from"]))
+                report(f"{at}.to", check_time(skipped["to"]))
+                if skipped["from"] > skipped["to"]:
+                    report(at, ("range", "from is later than to"))
         days, every = session.get("days", []), session.get("every")
         if every and len({day % every for day in days}) < len(days):
             report(f"{where}.days", ("range", f"two of the days fall together when repeated every {every} days"))

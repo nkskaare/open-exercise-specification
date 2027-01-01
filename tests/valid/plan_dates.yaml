@@ -9,6 +9,6 @@ goals:
   - {id: halfway, day: 42, exercise: running/run, target: {distance: {from: 5000}}}
 sessions:
   - {id: easy, days: [2, 4], every: 7}
-  - {id: class, weekdays: [monday]}
-  - {id: every_other_week, days: [15], every: 14}
+  - {id: class, weekdays: [monday], except: ["2027-02-15"]}
+  - {id: every_other_week, days: [15], every: 14, except: [{from: "2027-02-01", to: "2027-02-01"}]}
   - {id: race, date: "2027-03-28"}

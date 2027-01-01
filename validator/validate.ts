@@ -569,6 +569,16 @@ function checkPlan(plan: Plan, available: Packs): Problem[] {
   plan.sessions?.forEach((session, i) => {
     const where = `sessions.${i}`;
     checkDate(session, where);
+    session.except?.forEach((skipped, j) => {
+      const at = `${where}.except.${j}`;
+      if (typeof skipped === "string") {
+        report(at, checkTime(skipped));
+        return;
+      }
+      report(`${at}.from`, checkTime(skipped.from));
+      report(`${at}.to`, checkTime(skipped.to));
+      if (skipped.from > skipped.to) report(at, ["range", "from is later than to"]);
+    });
     const { days = [], every } = session;
     if (every !== undefined && new Set(days.map((day) => day % every)).size < days.length) {
       report(`${where}.days`, ["range", `two of the days fall together when repeated every ${every} days`]);

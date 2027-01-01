@@ -134,6 +134,8 @@ export interface PlanSession {
   every?: number;
   /** Every week on these. Instead of days. */
   weekdays?: Weekday[];
+  /** Dates to skip, one by one or as ranges. Only for a session that repeats. */
+  except?: (string | { from: string; to: string })[];
   /** A fixed date, such as a race. Instead of days or weekdays. */
   date?: string;
   sport?: string;
