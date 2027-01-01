@@ -80,7 +80,7 @@ exercises:
   cable_rear_delt_fly:
     description: "With a handle in each hand and the cables crossed in front, open nearly straight arms out to the sides. Load is the weight on one cable."
     link: https://wger.de/en/exercise/822/view/
-    say: {words: [rear delt fly, cable reverse fly, reverse cable fly]}
+    say: {words: [cable reverse fly, reverse cable fly]}
     fields: {reps: count, load: mass}
     trains: {primary: [rear_shoulders], secondary: [upper_back, rotator_cuff]}
   cable_curl:
@@ -97,6 +97,61 @@ exercises:
     family: core/biceps_curl
     fields: {reps: count, load: mass}
     trains: {primary: [biceps, forearms]}
+  machine_row:
+    description: "Seated in a machine, usually with the chest against a pad, pull the handles back to the sides."
+    link: https://wger.de/en/exercise/1725/view/
+    say: {words: [row machine, chest supported row machine]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [upper_back, lats], secondary: [biceps, rear_shoulders]}
+  t_bar_row:
+    description: "Bent over a bar that is fixed to the floor at one end, pull the loaded end to the chest. Load is the plates, without the bar."
+    link: https://wger.de/en/exercise/513/view/
+    say: {words: [t-bar rows]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [upper_back, lats], secondary: [biceps, rear_shoulders, lower_back]}
+  dumbbell_pullover:
+    description: "Lying with the upper back on a bench, lower a dumbbell behind the head with nearly straight arms and pull it back over the chest."
+    link: https://wger.de/en/exercise/1273/view/
+    say: {words: [pullover, pullovers]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [lats, chest], secondary: [triceps]}
+  reverse_fly:
+    description: "Bent over with a dumbbell in each hand, open nearly straight arms out to the sides. Load is one dumbbell."
+    say: {words: [reverse flies, reverse flyes, rear delt fly, dumbbell reverse fly]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [rear_shoulders], secondary: [upper_back]}
+  reverse_pec_deck:
+    description: "Seated facing the pad of a pec deck machine, pull the handles out and back with nearly straight arms."
+    link: https://wger.de/en/exercise/1775/view/
+    say: {words: [rear delt machine, reverse machine fly]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [rear_shoulders], secondary: [upper_back]}
+  dumbbell_shrug:
+    description: "Standing with a dumbbell in each hand, lift the shoulders straight up. Load is one dumbbell."
+    link: https://wger.de/en/exercise/572/view/
+    say: {words: [shrug, shrugs, dumbbell shrugs]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [traps], secondary: [forearms]}
+  barbell_shrug:
+    description: "Standing with a barbell in front of the thighs, lift the shoulders straight up. Load includes the bar."
+    link: https://wger.de/en/exercise/571/view/
+    say: {words: [barbell shrugs]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [traps], secondary: [forearms]}
+  hammer_curl:
+    description: "Dumbbell curl with the palms facing each other. Load is one dumbbell."
+    link: https://wger.de/en/exercise/272/view/
+    say: {words: [hammer curls, dumbbell hammer curl]}
+    family: core/biceps_curl
+    fields: {reps: count, load: mass}
+    trains: {primary: [biceps, forearms]}
+  preacher_curl:
+    description: "Biceps curl with the upper arms resting on a sloping pad. Load includes the bar."
+    link: https://wger.de/en/exercise/465/view/
+    say: {words: [preacher curls, scott curl]}
+    family: core/biceps_curl
+    fields: {reps: count, load: mass}
+    trains: {primary: [biceps], secondary: [forearms]}
   archer_pull_up:
     description: Wide pull-up towards one hand while the other arm stays nearly straight.
     link: https://wger.de/en/exercise/1545/view/
@@ -173,6 +228,71 @@ exercises:
     family: core/cable_fly
     fields: {reps: count, load: mass}
     trains: {primary: [chest, front_shoulders]}
+  dumbbell_bench_press:
+    description: "Bench press with a dumbbell in each hand. Load is one dumbbell."
+    link: https://wger.de/en/exercise/75/view/
+    say: {words: [dumbbell press, dumbbell chest press, flat dumbbell press]}
+    family: core/bench_press
+    fields: {reps: count, load: mass}
+    trains: {primary: [chest], secondary: [triceps, front_shoulders]}
+  incline_dumbbell_press:
+    description: "Dumbbell bench press on a bench with a raised back. Load is one dumbbell."
+    link: https://wger.de/en/exercise/537/view/
+    say: {words: [incline dumbbell bench press, dumbbell incline press]}
+    family: core/bench_press
+    fields: {reps: count, load: mass, bench_angle: angle}
+    trains: {primary: [chest, front_shoulders], secondary: [triceps]}
+  decline_bench_press:
+    description: "Bench press with the head lower than the hips. Load includes the bar."
+    link: https://wger.de/en/exercise/185/view/
+    say: {words: [decline bench, decline press]}
+    family: core/bench_press
+    fields: {reps: count, load: mass}
+    trains: {primary: [chest], secondary: [triceps, front_shoulders]}
+  close_grip_bench_press:
+    description: "Bench press with the hands about shoulder width apart. Load includes the bar."
+    say: {words: [close grip bench, narrow grip bench press]}
+    family: core/bench_press
+    fields: {reps: count, load: mass}
+    trains: {primary: [triceps, chest], secondary: [front_shoulders]}
+  machine_chest_press:
+    description: "Seated in a machine, press the handles forward from the chest."
+    link: https://wger.de/en/exercise/129/view/
+    say: {words: [chest press, chest press machine, seated chest press]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [chest], secondary: [triceps, front_shoulders]}
+  dumbbell_fly:
+    description: "Lying on a bench with a dumbbell in each hand, lower nearly straight arms out to the sides and bring them back together. Load is one dumbbell."
+    link: https://wger.de/en/exercise/238/view/
+    say: {words: [dumbbell flies, dumbbell flyes, chest fly]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [chest], secondary: [front_shoulders]}
+  pec_deck:
+    description: "Seated in a machine, bring the handles or pads together in front of the chest."
+    link: https://wger.de/en/exercise/1904/view/
+    say: {words: [pec deck fly, machine fly, chest fly machine, butterfly machine]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [chest], secondary: [front_shoulders]}
+  dumbbell_shoulder_press:
+    description: "Seated or standing, press a dumbbell in each hand from the shoulders to straight arms overhead. Load is one dumbbell."
+    link: https://wger.de/en/exercise/567/view/
+    say: {words: [dumbbell overhead press, seated dumbbell press]}
+    family: core/overhead_press
+    fields: {reps: count, load: mass}
+    trains: {primary: [front_shoulders], secondary: [triceps, side_shoulders, traps]}
+  arnold_press:
+    description: "Dumbbell shoulder press that starts with the palms facing you and turns them forward on the way up. Load is one dumbbell."
+    link: https://wger.de/en/exercise/20/view/
+    say: {words: [arnold shoulder press]}
+    family: core/overhead_press
+    fields: {reps: count, load: mass}
+    trains: {primary: [front_shoulders, side_shoulders], secondary: [triceps, traps]}
+  machine_shoulder_press:
+    description: "Seated in a machine, press the handles from the shoulders to straight arms overhead."
+    link: https://wger.de/en/exercise/543/view/
+    say: {words: [shoulder press machine]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [front_shoulders], secondary: [triceps, side_shoulders]}
   overhead_press:
     description: Standing, press a barbell from the shoulders to straight arms overhead. Load includes the bar.
     say: {words: [shoulder press, military press]}
@@ -209,6 +329,36 @@ exercises:
     say: {words: [internal rotation, cable internal rotations]}
     fields: {reps: count, load: mass}
     trains: {primary: [rotator_cuff], secondary: [chest, lats]}
+  machine_lateral_raise:
+    description: "In a machine, raise the arms out to the sides against pads, to shoulder height."
+    link: https://wger.de/en/exercise/1654/view/
+    say: {words: [lateral raise machine]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [side_shoulders], secondary: [traps]}
+  dumbbell_front_raise:
+    description: "Raise a dumbbell in each hand in front of you, to shoulder height. Load is one dumbbell."
+    link: https://wger.de/en/exercise/256/view/
+    say: {words: [front raise, front raises]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [front_shoulders], secondary: [side_shoulders, chest]}
+  upright_row:
+    description: "Standing, pull a barbell straight up along the body to the chest. Load includes the bar."
+    link: https://wger.de/en/exercise/693/view/
+    say: {words: [upright rows]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [side_shoulders, traps], secondary: [biceps, front_shoulders]}
+  skull_crusher:
+    description: "Lying on a bench, lower a barbell to the forehead by bending the elbows, and straighten them. Load includes the bar."
+    link: https://wger.de/en/exercise/246/view/
+    say: {words: [skull crushers, lying triceps extension, french press]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [triceps]}
+  dumbbell_triceps_extension:
+    description: "Hold one dumbbell overhead with both hands, lower it behind the head, and straighten the elbows."
+    link: https://wger.de/en/exercise/211/view/
+    say: {words: [dumbbell overhead extension, overhead dumbbell extension]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [triceps]}
   triceps_pushdown:
     description: At a cable machine, push the handle down by straightening the elbows.
     link: https://wger.de/en/exercise/1185/view/
@@ -414,6 +564,44 @@ exercises:
     say: {words: [standing cable adduction, cable adduction]}
     fields: {reps: count, load: mass}
     trains: {primary: [adductors]}
+  hack_squat:
+    description: "Leaning back in a sloping machine with the shoulders under pads, squat down and push back up. Load is the plates, without the sled."
+    link: https://wger.de/en/exercise/1414/view/
+    say: {words: [hack squats, hack squat machine]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [quads], secondary: [glutes, adductors]}
+  goblet_squat:
+    description: "Squat while holding a dumbbell or kettlebell in front of the chest."
+    link: https://wger.de/en/exercise/203/view/
+    say: {words: [goblet squats]}
+    family: core/back_squat
+    fields: {reps: count, load: mass}
+    trains: {primary: [quads, glutes], secondary: [adductors, abs, upper_back]}
+  smith_machine_squat:
+    description: "Squat with a barbell that runs on rails. Load is the plates, without the bar."
+    link: https://wger.de/en/exercise/1747/view/
+    say: {words: [smith squat, smith machine squats]}
+    family: core/back_squat
+    fields: {reps: count, load: mass}
+    trains: {primary: [quads, glutes], secondary: [adductors, hamstrings]}
+  hip_abduction_machine:
+    description: "Seated in a machine, push the knees apart against pads."
+    link: https://wger.de/en/exercise/1672/view/
+    say: {words: [hip abduction, abductor machine, seated hip abduction, machine hip abduction]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [abductors], secondary: [glutes]}
+  hip_adduction_machine:
+    description: "Seated in a machine, press the knees together against pads."
+    link: https://wger.de/en/exercise/12/view/
+    say: {words: [hip adduction, adductor machine, seated hip adduction, machine hip adduction]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [adductors]}
+  glute_kickback_machine:
+    description: "In a machine, push one foot back against a plate or pad."
+    link: https://wger.de/en/exercise/1723/view/
+    say: {words: [machine glute kickback, glute machine]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [glutes], secondary: [hamstrings]}
   leg_extension:
     description: Seated in a machine, straighten the knees against a pad on the shins.
     link: https://wger.de/en/exercise/369/view/
@@ -431,6 +619,32 @@ exercises:
     link: https://wger.de/en/exercise/184/view/
     fields: {reps: count, load: mass}
     trains: {primary: [glutes, hamstrings, lower_back], secondary: [quads, traps, upper_back, forearms]}
+  sumo_deadlift:
+    description: "Deadlift with the feet wide apart and the hands between the knees. Load includes the bar."
+    link: https://wger.de/en/exercise/630/view/
+    say: {words: [sumo deadlifts]}
+    family: core/deadlift
+    fields: {reps: count, load: mass}
+    trains: {primary: [glutes, quads], secondary: [adductors, hamstrings, lower_back, traps, forearms]}
+  trap_bar_deadlift:
+    description: "Deadlift standing inside a six-sided bar with handles at the sides. Load includes the bar."
+    say: {words: [hex bar deadlift, trap bar]}
+    family: core/deadlift
+    fields: {reps: count, load: mass}
+    trains: {primary: [quads, glutes], secondary: [hamstrings, lower_back, traps, forearms]}
+  dumbbell_romanian_deadlift:
+    description: "Romanian deadlift with a dumbbell in each hand. Load is one dumbbell."
+    link: https://wger.de/en/exercise/1652/view/
+    say: {words: [dumbbell RDL]}
+    family: core/deadlift
+    fields: {reps: count, load: mass}
+    trains: {primary: [hamstrings, glutes], secondary: [lower_back, forearms]}
+  kettlebell_swing:
+    description: "Swing a kettlebell with both hands from between the legs to chest height, by bending and straightening the hips."
+    link: https://wger.de/en/exercise/960/view/
+    say: {words: [kettlebell swings, KB swing]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [glutes, hamstrings], secondary: [lower_back, forearms, abs]}
   romanian_deadlift:
     description: From standing, lower a barbell along the legs with nearly straight knees, and return. Load includes the bar.
     say: {words: [RDL]}
@@ -446,6 +660,13 @@ exercises:
     description: Rise onto the toes and lower again. Load is the weight held or carried, without body weight.
     link: https://wger.de/en/exercise/622/view/
     say: {words: [calf raises]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [calves]}
+  seated_calf_raise:
+    description: "Seated in a machine with a pad on the thighs, lift the heels. Load is the plates or stack, without the machine itself."
+    link: https://wger.de/en/exercise/590/view/
+    say: {words: [seated calf raises, seated calf]}
+    family: core/calf_raise
     fields: {reps: count, load: mass}
     trains: {primary: [calves]}
   bodyweight_squat:
@@ -505,6 +726,30 @@ exercises:
     say: {words: [bike, exercise bike, spinning bike]}
     fields: {duration: time, distance: distance, power: power, cadence: frequency}
     trains: {primary: [quads], secondary: [glutes, hamstrings, calves]}
+  rowing_machine:
+    description: "Rowing on a machine with a sliding seat."
+    link: https://wger.de/en/exercise/1093/view/
+    say: {words: [rower, erg, ergometer, indoor rowing]}
+    fields: {distance: distance, duration: time, power: power, cadence: frequency}
+    trains: {primary: [quads, lats, upper_back], secondary: [glutes, hamstrings, biceps, lower_back]}
+  elliptical:
+    description: "Striding on a machine whose pedals move in an oval."
+    link: https://wger.de/en/exercise/962/view/
+    say: {words: [elliptical machine, elliptical trainer, cross trainer]}
+    fields: {duration: time, distance: distance, power: power, cadence: frequency}
+    trains: {primary: [quads, glutes], secondary: [hamstrings, calves]}
+  stair_machine:
+    description: "Climbing on a machine with moving steps."
+    link: https://wger.de/en/exercise/1548/view/
+    say: {words: [stair climber, stairmaster, stair master, step machine]}
+    fields: {duration: time, ascent: elevation, floors: count, cadence: frequency}
+    trains: {primary: [quads, glutes], secondary: [hamstrings, calves]}
+  farmers_carry:
+    description: "Walk while holding a weight in each hand. Load is the weight in one hand."
+    link: https://wger.de/en/exercise/1116/view/
+    say: {words: [farmer's carry, farmer's walk, farmers walk]}
+    fields: {distance: distance, duration: time, load: mass}
+    trains: {primary: [forearms, traps], secondary: [abs, obliques, glutes]}
   burpee:
     description: "From standing, drop to the floor into a push-up, get back up and jump."
     link: https://wger.de/en/exercise/132/view/
@@ -577,6 +822,13 @@ exercises:
     say: {words: [wood chop, woodchopper, cable woodchopper, cable wood chops]}
     fields: {reps: count, load: mass}
     trains: {primary: [obliques], secondary: [abs, front_shoulders]}
+  machine_crunch:
+    description: "Seated in a machine, curl the upper body forward against a pad or handles."
+    link: https://wger.de/en/exercise/172/view/
+    say: {words: [ab machine, ab crunch machine, crunch machine]}
+    family: core/crunch
+    fields: {reps: count, load: mass}
+    trains: {primary: [abs], secondary: [obliques]}
   back_extension:
     description: "With the hips on a support and the feet held, lower the upper body and raise it until the body is straight."
     link: https://wger.de/en/exercise/301/view/
