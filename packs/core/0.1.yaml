@@ -65,6 +65,38 @@ exercises:
     family: core/biceps_curl
     fields: {reps: count, load: mass}
     trains: {primary: [biceps], secondary: [forearms]}
+  one_arm_cable_row:
+    description: "Seated or standing at a cable machine, pull a handle to the side of the stomach with one hand."
+    say: {words: [single arm cable row, one arm seated row]}
+    family: core/seated_row
+    fields: {reps: count, load: mass}
+    trains: {primary: [upper_back, lats], secondary: [biceps, rear_shoulders, obliques]}
+  straight_arm_pulldown:
+    description: "Standing at a high cable, pull a bar or rope down to the thighs with nearly straight arms."
+    link: https://wger.de/en/exercise/1726/view/
+    say: {words: [straight arm pull-down, cable pullover]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [lats], secondary: [triceps, rear_shoulders, abs]}
+  cable_rear_delt_fly:
+    description: "With a handle in each hand and the cables crossed in front, open nearly straight arms out to the sides. Load is the weight on one cable."
+    link: https://wger.de/en/exercise/822/view/
+    say: {words: [rear delt fly, cable reverse fly, reverse cable fly]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [rear_shoulders], secondary: [upper_back, rotator_cuff]}
+  cable_curl:
+    description: "Facing a low cable, bend the elbows to lift the handle to the shoulders."
+    link: https://wger.de/en/exercise/1531/view/
+    say: {words: [cable curls, cable biceps curl, cable bicep curl]}
+    family: core/biceps_curl
+    fields: {reps: count, load: mass}
+    trains: {primary: [biceps], secondary: [forearms]}
+  rope_hammer_curl:
+    description: "Cable curl holding a rope, with the palms facing each other."
+    link: https://wger.de/en/exercise/275/view/
+    say: {words: [cable hammer curl, rope curl]}
+    family: core/biceps_curl
+    fields: {reps: count, load: mass}
+    trains: {primary: [biceps, forearms]}
   archer_pull_up:
     description: Wide pull-up towards one hand while the other arm stays nearly straight.
     link: https://wger.de/en/exercise/1545/view/
@@ -121,6 +153,26 @@ exercises:
     say: {words: [cable press, standing cable press, standing cable chest press]}
     fields: {reps: count, load: mass}
     trains: {primary: [chest], secondary: [triceps, front_shoulders, abs]}
+  cable_fly:
+    description: "Standing between two cable pulleys at shoulder height, bring nearly straight arms together in front of the chest. Load is the weight on one cable."
+    link: https://wger.de/en/exercise/323/view/
+    say: {words: [cable flies, cable flyes, cable crossover, cable cross-over, cable chest fly]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [chest], secondary: [front_shoulders]}
+  high_cable_fly:
+    description: "Cable fly with the pulleys set high, bringing the hands down and together in front of the hips. Load is the weight on one cable."
+    link: https://wger.de/en/exercise/1691/view/
+    say: {words: [high to low cable fly, high cable crossover]}
+    family: core/cable_fly
+    fields: {reps: count, load: mass}
+    trains: {primary: [chest], secondary: [front_shoulders]}
+  low_cable_fly:
+    description: "Cable fly with the pulleys set low, bringing the hands up and together in front of the upper chest. Load is the weight on one cable."
+    link: https://wger.de/en/exercise/1690/view/
+    say: {words: [low to high cable fly, low cable crossover]}
+    family: core/cable_fly
+    fields: {reps: count, load: mass}
+    trains: {primary: [chest, front_shoulders]}
   overhead_press:
     description: Standing, press a barbell from the shoulders to straight arms overhead. Load includes the bar.
     say: {words: [shoulder press, military press]}
@@ -132,10 +184,41 @@ exercises:
     say: {words: [side raise]}
     fields: {reps: count, load: mass}
     trains: {primary: [side_shoulders], secondary: [traps]}
+  cable_lateral_raise:
+    description: "Standing side-on to a low cable, raise the handle out to the side, to shoulder height, with one arm."
+    link: https://wger.de/en/exercise/1378/view/
+    say: {words: [cable lateral raises, cable side raise]}
+    family: core/lateral_raise
+    fields: {reps: count, load: mass}
+    trains: {primary: [side_shoulders], secondary: [traps]}
+  cable_front_raise:
+    description: "Facing away from a low cable, raise the handle in front of you to shoulder height with nearly straight arms."
+    link: https://wger.de/en/exercise/1745/view/
+    say: {words: [cable front raises]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [front_shoulders], secondary: [side_shoulders, chest]}
+  cable_external_rotation:
+    description: "Side-on to a cable at elbow height, with the elbow bent and held at the side, turn the forearm outwards."
+    link: https://wger.de/en/exercise/1729/view/
+    say: {words: [external rotation, cable external rotations]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [rotator_cuff], secondary: [rear_shoulders]}
+  cable_internal_rotation:
+    description: "Side-on to a cable at elbow height, with the elbow bent and held at the side, turn the forearm in across the stomach."
+    link: https://wger.de/en/exercise/1728/view/
+    say: {words: [internal rotation, cable internal rotations]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [rotator_cuff], secondary: [chest, lats]}
   triceps_pushdown:
     description: At a cable machine, push the handle down by straightening the elbows.
     link: https://wger.de/en/exercise/1185/view/
     say: {words: [pushdown, tricep pushdown]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [triceps]}
+  overhead_cable_triceps_extension:
+    description: "Facing away from a cable with a rope behind the head, straighten the elbows."
+    link: https://wger.de/en/exercise/1513/view/
+    say: {words: [overhead triceps extension, overhead tricep extension, overhead cable extension]}
     fields: {reps: count, load: mass}
     trains: {primary: [triceps]}
   diamond_push_up:
@@ -309,6 +392,28 @@ exercises:
     family: core/leg_press
     fields: {reps: count, load: mass}
     trains: {primary: [calves]}
+  cable_pull_through:
+    description: "Facing away from a low cable with a rope between the legs, bend at the hips and stand up again."
+    link: https://wger.de/en/exercise/1751/view/
+    say: {words: [cable pull-throughs, pull-through]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [glutes, hamstrings], secondary: [lower_back]}
+  cable_kickback:
+    description: "Facing a low cable fastened to one ankle, push that leg straight back."
+    say: {words: [cable kickbacks, glute kickback, cable glute kickback]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [glutes], secondary: [hamstrings]}
+  cable_hip_abduction:
+    description: "Side-on to a low cable fastened to the outer ankle, lift that leg out to the side."
+    say: {words: [standing cable abduction, cable abduction]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [abductors], secondary: [glutes]}
+  cable_hip_adduction:
+    description: "Side-on to a low cable fastened to the inner ankle, pull that leg in across the other."
+    link: https://wger.de/en/exercise/1724/view/
+    say: {words: [standing cable adduction, cable adduction]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [adductors]}
   leg_extension:
     description: Seated in a machine, straighten the knees against a pad on the shins.
     link: https://wger.de/en/exercise/369/view/
@@ -453,6 +558,25 @@ exercises:
     say: {words: [crunches]}
     fields: {reps: count, added_load: mass}
     trains: {primary: [abs], secondary: [obliques]}
+  cable_crunch:
+    description: "Kneeling below a high cable with a rope held at the head, curl the upper body down towards the thighs."
+    link: https://wger.de/en/exercise/173/view/
+    say: {words: [cable crunches, kneeling cable crunch]}
+    family: core/crunch
+    fields: {reps: count, load: mass}
+    trains: {primary: [abs], secondary: [obliques]}
+  pallof_press:
+    description: "Side-on to a cable at chest height, press the handle straight out in front of you without letting it turn the body."
+    link: https://wger.de/en/exercise/1194/view/
+    say: {words: [pallof]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [obliques, abs]}
+  cable_wood_chop:
+    description: "Side-on to a cable, pull the handle across the body with straight arms while turning the upper body."
+    link: https://wger.de/en/exercise/145/view/
+    say: {words: [wood chop, woodchopper, cable woodchopper, cable wood chops]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [obliques], secondary: [abs, front_shoulders]}
   back_extension:
     description: "With the hips on a support and the feet held, lower the upper body and raise it until the body is straight."
     link: https://wger.de/en/exercise/301/view/
