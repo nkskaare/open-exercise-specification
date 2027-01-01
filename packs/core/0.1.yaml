@@ -116,6 +116,11 @@ exercises:
     family: core/bench_press
     fields: {reps: count, load: mass, bench_angle: angle}
     trains: {primary: [chest, front_shoulders], secondary: [triceps]}
+  cable_chest_press:
+    description: "Facing away from a cable machine, standing or seated, press a handle in each hand forward from the chest to straight arms. Load is the weight on one cable."
+    say: {words: [cable press, standing cable press, standing cable chest press]}
+    fields: {reps: count, load: mass}
+    trains: {primary: [chest], secondary: [triceps, front_shoulders, abs]}
   overhead_press:
     description: Standing, press a barbell from the shoulders to straight arms overhead. Load includes the bar.
     say: {words: [shoulder press, military press]}
